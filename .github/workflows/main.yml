@@ -69,10 +69,15 @@ jobs:
         run: "uv run nox --python ${{ matrix.python-version }}"
         env:
           DATABASE_URL: postgresql://postgres:hunter2@localhost:5440/postgres
-      - name: "Report coverage"
+      - name: "Convert coverage"
         run: |
           uv run coverage combine
-          uv run coverage report -m
+          uv run coverage xml
+      - name: "Upload coverage to Codecov"
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
 
   pre-commit:
     runs-on: ubuntu-latest
