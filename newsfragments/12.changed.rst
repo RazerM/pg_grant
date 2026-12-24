@@ -1,0 +1,1 @@
+The ``grant_option``, ``schema``, ``arg_types`` and ``quote_subname`` arguments for :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke` are now keyword-only.

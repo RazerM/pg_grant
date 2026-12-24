@@ -1,0 +1,2 @@
+Installing ``pg-grant[sqlalchemy]`` no longer installs psycopg2.
+Make sure you depend on a driver like ``sqlalchemy[postgresql]`` (psycopg2) or ``sqlalchemy[postgresql_psycopg]`` (psycopg 3).

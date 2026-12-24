@@ -1,0 +1,1 @@
+Query functions now return ``acl`` and ``arg_types`` as tuples instead of lists.

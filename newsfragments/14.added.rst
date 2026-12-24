@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_parameter_acls` and :func:`~pg_grant.query.get_parameter_acl` to get parameter ACLs.

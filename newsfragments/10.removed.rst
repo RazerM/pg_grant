@@ -1,0 +1,2 @@
+``__version__``, ``__description__``, ``__license__``, ``__author__`` and ``__email__`` from ``pg_grant``.
+Use :mod:`importlib.metadata` instead.

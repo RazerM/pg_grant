@@ -35,6 +35,7 @@ dev = [
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
+    { include-group = "towncrier" },
     "ruff==0.17.6",
 ]
 check-sdist = [
@@ -46,6 +47,7 @@ coverage = [
 docs = [
     "furo>=2025.12.19",
     "sphinx>=9.1.0",
+    "sphinxcontrib-towncrier>=0.5.0a0",
 ]
 nox = [
     "nox>=2026.4.10",
@@ -55,10 +57,14 @@ test = [
     "pytest>=9.0.3",
     "sqlalchemy[postgresql-psycopg]>=2.0.31",
 ]
+towncrier = [
+    "towncrier>=26.9.0",
+]
 
 [project.urls]
 Documentation = "https://pg-grant.readthedocs.io"
 "Source Code" = "https://github.com/RazerM/pg_grant"
+Changelog = "https://pg-grant.readthedocs.io/en/latest/changelog.html"
 
 [tool.uv.dependency-groups]
 docs = { requires-python = ">=3.13" }
@@ -94,3 +100,29 @@ warn_unused_ignores = true
 warn_return_any = true
 no_implicit_reexport = true
 strict_equality = true
+
+[tool.towncrier]
+directory = "newsfragments"
+filename = "docs/changelog.rst"
+template = "newsfragments/template.rst.jinja"
+issue_format = "`#{issue} <https://github.com/RazerM/pg_grant/issues/{issue}>`_"
+title_format = ""
+underlines = ["-", "~"]
+
+[[tool.towncrier.type]]
+name = "Added"
+
+[[tool.towncrier.type]]
+name = "Changed"
+
+[[tool.towncrier.type]]
+name = "Deprecated"
+
+[[tool.towncrier.type]]
+name = "Removed"
+
+[[tool.towncrier.type]]
+name = "Fixed"
+
+[[tool.towncrier.type]]
+name = "Security"
