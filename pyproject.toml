@@ -23,11 +23,11 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "attrs>=21.3",
+    "attrs>=24.2.0",
 ]
 
 [project.optional-dependencies]
-sqlalchemy = ["sqlalchemy>=2"]
+sqlalchemy = ["sqlalchemy>=2.0.31"]
 
 [dependency-groups]
 dev = [
@@ -52,7 +52,7 @@ nox = [
 test = [
     "plumbum>=1.9.0",
     "pytest>=9.0.3",
-    "sqlalchemy[postgresql-psycopg]>=2",
+    "sqlalchemy[postgresql-psycopg]>=2.0.31",
 ]
 
 [project.urls]

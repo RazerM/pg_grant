@@ -2,7 +2,7 @@
 
 ## [Unreleased][unreleased]
 
-**This release supports SQLAlchemy 2.0 or later**
+**This release supports SQLAlchemy 2.0.31 or later**
 
 ### Added
 

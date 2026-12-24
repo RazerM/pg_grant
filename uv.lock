@@ -713,8 +713,8 @@ docs = ">=3.13"
 
 [package.metadata]
 requires-dist = [
-    { name = "attrs", specifier = ">=21.3" },
-    { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2" },
+    { name = "attrs", specifier = ">=24.2.0" },
+    { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2.0.31" },
 ]
 provides-extras = ["sqlalchemy"]
 
@@ -727,7 +727,7 @@ dev = [
     { name = "nox", specifier = ">=2026.4.10" },
     { name = "plumbum", specifier = ">=1.9.0" },
     { name = "pytest", specifier = ">=9.0.3" },
-    { name = "sqlalchemy", extras = ["postgresql-psycopg"], specifier = ">=2" },
+    { name = "sqlalchemy", extras = ["postgresql-psycopg"], specifier = ">=2.0.31" },
 ]
 docs = [
     { name = "furo", marker = "python_full_version >= '3.13'", specifier = ">=2025.12.19" },
@@ -737,7 +737,7 @@ nox = [{ name = "nox", specifier = ">=2026.4.10" }]
 test = [
     { name = "plumbum", specifier = ">=1.9.0" },
     { name = "pytest", specifier = ">=9.0.3" },
-    { name = "sqlalchemy", extras = ["postgresql-psycopg"], specifier = ">=2" },
+    { name = "sqlalchemy", extras = ["postgresql-psycopg"], specifier = ">=2.0.31" },
 ]
 
 [[package]]
