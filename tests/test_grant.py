@@ -44,6 +44,7 @@ class ModelB(Base):
         (["ALL"], "public", "GRANT ALL ON TABLE mytable TO public"),
         (["ALL"], "grant", 'GRANT ALL ON TABLE mytable TO "grant"'),
         (["SELECT"], "alice", "GRANT SELECT ON TABLE mytable TO alice"),
+        (["MAINTAIN"], "alice", "GRANT MAINTAIN ON TABLE mytable TO alice"),
         (
             ["SELECT", "INSERT"],
             "alice",

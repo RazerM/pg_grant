@@ -207,6 +207,7 @@ def parse_acl_item(
         convert_priv("T", "TEMPORARY")
         convert_priv("s", "SET")
         convert_priv("A", "ALTER SYSTEM")
+        convert_priv("m", "MAINTAIN")
 
         # Don't think anything can have all of them, but set all to False
         # since we don't know type.
@@ -225,6 +226,7 @@ def parse_acl_item(
                 convert_priv("d", "DELETE")
                 convert_priv("t", "TRIGGER")
                 convert_priv("D", "TRUNCATE")
+                convert_priv("m", "MAINTAIN")
 
     elif type is PgObjectType.FUNCTION:
         convert_priv("X", "EXECUTE")
