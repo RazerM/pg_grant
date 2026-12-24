@@ -71,7 +71,7 @@ TP = TypeVar("TP", bound=Tuple[Any, ...])
 Connectable: TypeAlias = Union[Connection, Session]
 
 
-class PgRelKind(Enum):
+class _PgRelKind(Enum):
     TABLE = "r"
     INDEX = "i"
     SEQUENCE = "S"
@@ -197,11 +197,11 @@ _pg_attribute_stmt = (
         # need to cast for PostgreSQL < 13 on psycopg3
         cast(pg_class.c.relkind, Text).in_(
             [
-                PgRelKind.TABLE.value,
-                PgRelKind.VIEW.value,
-                PgRelKind.MATERIALIZED_VIEW.value,
-                PgRelKind.PARTITIONED_TABLE.value,
-                PgRelKind.FOREIGN_TABLE.value,
+                _PgRelKind.TABLE.value,
+                _PgRelKind.VIEW.value,
+                _PgRelKind.MATERIALIZED_VIEW.value,
+                _PgRelKind.PARTITIONED_TABLE.value,
+                _PgRelKind.FOREIGN_TABLE.value,
             ]
         )
     )
@@ -372,11 +372,11 @@ def _table_stmt(
         # need to cast for PostgreSQL < 13 on psycopg3
         cast(pg_class.c.relkind, Text).in_(
             [
-                PgRelKind.TABLE.value,
-                PgRelKind.VIEW.value,
-                PgRelKind.MATERIALIZED_VIEW.value,
-                PgRelKind.PARTITIONED_TABLE.value,
-                PgRelKind.FOREIGN_TABLE.value,
+                _PgRelKind.TABLE.value,
+                _PgRelKind.VIEW.value,
+                _PgRelKind.MATERIALIZED_VIEW.value,
+                _PgRelKind.PARTITIONED_TABLE.value,
+                _PgRelKind.FOREIGN_TABLE.value,
             ]
         )
     )
@@ -386,7 +386,7 @@ def _sequence_stmt(
     schema: Optional[str] = None, sequence_name: Optional[str] = None
 ) -> Select[Any]:
     stmt = _filter_pg_class_stmt(_pg_class_stmt, schema=schema, rel_name=sequence_name)
-    return stmt.where(pg_class.c.relkind == PgRelKind.SEQUENCE.value)
+    return stmt.where(pg_class.c.relkind == _PgRelKind.SEQUENCE.value)
 
 
 def get_all_table_acls(
