@@ -11,8 +11,9 @@ Installation
 
 .. code:: bash
 
-    $ pip install pg_grant[sqlalchemy]
+    $ pip install pg_grant[sqlalchemy] sqlalchemy[postgresql]
 
+``sqlalchemy[postgresql]`` installs SQLAlchemy's default PostgreSQL driver.
 Without the SQLAlchemy extra, ``pg_grant`` can only parse access privileges.
 
 Example
