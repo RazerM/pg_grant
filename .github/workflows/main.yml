@@ -1,12 +1,20 @@
 ---
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: ["master"]
   pull_request:
     branches: ["master"]
   workflow_dispatch:
+
+env:
+  FORCE_COLOR: "1"
+  UV_PYTHON_DOWNLOADS: "false"
+  UV_NO_SYNC: "true"
 
 jobs:
   tests:
@@ -33,28 +41,38 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: "actions/checkout@v3"
-      - uses: "actions/setup-python@v4"
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
         with:
           python-version: "${{ matrix.python-version }}"
+          allow-prereleases: true
+      - uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
+        with:
+          enable-cache: true
       - name: "Install dependencies"
         run: |
-          set -xe
           python -VV
           python -m site
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install --upgrade tox tox-gh-actions
-
-      - name: "Run tox targets for ${{ matrix.python-version }}"
-        run: "python -m tox -- -v"
+          uv --version
+          uv sync --only-group nox --only-group coverage --no-install-project
+      - name: "Run nox targets for ${{ matrix.python-version }}"
+        run: "uv run nox --python ${{ matrix.python-version }}"
         env:
           DATABASE_URL: postgresql://postgres:hunter2@localhost:5440/postgres
+      - name: "Report coverage"
+        run: |
+          uv run coverage combine
+          uv run coverage report -m
 
   pre-commit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7.1.0
         with:
           python-version: "3.12"
-      - uses: pre-commit/action@v3.0.0
+      - uses: "j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2" # v3.1.2
