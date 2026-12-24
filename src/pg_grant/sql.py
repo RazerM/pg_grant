@@ -1,16 +1,5 @@
 import re
-from typing import (
-    Any,
-    ClassVar,
-    List,
-    Literal,
-    Optional,
-    Tuple,
-    TypeAlias,
-    Union,
-    cast,
-    overload,
-)
+from typing import Any, ClassVar, Literal, TypeAlias, cast, overload
 
 from sqlalchemy import FromClause, Sequence, inspect
 from sqlalchemy.ext.compiler import compiles
@@ -43,19 +32,19 @@ def _as_table(element: Any) -> FromClause:
 
 # This could accept Sequence[str] but I think there's more utility to
 # `privileges="SELECT" being a type error than allowing it.
-PrivilegesInput: TypeAlias = Union[List[str], Tuple[str], Literal["ALL"]]
+PrivilegesInput: TypeAlias = list[str] | tuple[str] | Literal["ALL"]
 
 
 class _GrantRevoke(Executable, ClauseElement):
-    keyword: ClassVar[Optional[str]] = None
+    keyword: ClassVar[str | None] = None
 
-    _privileges: Tuple[str, ...]
+    _privileges: tuple[str, ...]
     _priv_type: PgObjectType
     _target: AnyTarget
     _grantee: str
     _grant_option: bool
-    _schema: Optional[str]
-    _arg_types: Optional[Tuple[str, ...]]
+    _schema: str | None
+    _arg_types: tuple[str, ...] | None
     _quote_subname: bool
 
     def __init__(
@@ -66,8 +55,8 @@ class _GrantRevoke(Executable, ClauseElement):
         grantee: str,
         *,
         grant_option: bool = False,
-        schema: Optional[str] = None,
-        arg_types: Optional[ArgTypesInput] = None,
+        schema: str | None = None,
+        arg_types: ArgTypesInput | None = None,
         quote_subname: bool = True,
     ):
         if privileges == "ALL":
@@ -212,8 +201,8 @@ def grant(
     grantee: str,
     *,
     grant_option: bool = ...,
-    schema: Optional[str] = ...,
-    arg_types: Optional[ArgTypesInput] = ...,
+    schema: str | None = ...,
+    arg_types: ArgTypesInput | None = ...,
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings
@@ -257,7 +246,7 @@ def grant(
     grantee: str,
     *,
     grant_option: bool = ...,
-    schema: Optional[str] = ...,
+    schema: str | None = ...,
     arg_types: ArgTypesInput,
     quote_subname: bool = ...,
 ) -> Executable: ...
@@ -270,8 +259,8 @@ def grant(
     grantee: str,
     *,
     grant_option: bool = False,
-    schema: Optional[str] = None,
-    arg_types: Optional[ArgTypesInput] = None,
+    schema: str | None = None,
+    arg_types: ArgTypesInput | None = None,
     quote_subname: bool = True,
 ) -> Executable:
     """GRANT statement that may be executed by SQLAlchemy.
@@ -328,8 +317,8 @@ def revoke(
     grantee: str,
     *,
     grant_option: bool = ...,
-    schema: Optional[str] = ...,
-    arg_types: Optional[ArgTypesInput] = ...,
+    schema: str | None = ...,
+    arg_types: ArgTypesInput | None = ...,
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings
@@ -373,7 +362,7 @@ def revoke(
     grantee: str,
     *,
     grant_option: bool = ...,
-    schema: Optional[str] = ...,
+    schema: str | None = ...,
     arg_types: ArgTypesInput,
     quote_subname: bool = ...,
 ) -> Executable: ...
@@ -386,8 +375,8 @@ def revoke(
     grantee: str,
     *,
     grant_option: bool = False,
-    schema: Optional[str] = None,
-    arg_types: Optional[ArgTypesInput] = None,
+    schema: str | None = None,
+    arg_types: ArgTypesInput | None = None,
     quote_subname: bool = True,
 ) -> Executable:
     """REVOKE statement that may be executed by SQLAlchemy.

@@ -1,24 +1,19 @@
-from typing import Any, List, Tuple, Type, TypeAlias, Union
+from typing import Any, TypeAlias
 
-from sqlalchemy import Executable
+from sqlalchemy import Executable, TableClause
 from sqlalchemy import Sequence as SequenceType
-from sqlalchemy import TableClause
 from sqlalchemy.orm import Mapper
 
 ExecutableType: TypeAlias = Executable
-TableTarget: TypeAlias = Union[
-    TableClause,
-    Type[Any],
-    Mapper[Any],
-]
+TableTarget: TypeAlias = TableClause | type[Any] | Mapper[Any]
 
-AnyTarget: TypeAlias = Union[TableTarget, SequenceType, str]
-ArgTypesInput: TypeAlias = Union[List[str], Tuple[str, ...]]
+AnyTarget: TypeAlias = TableTarget | SequenceType | str
+ArgTypesInput: TypeAlias = list[str] | tuple[str, ...]
 
 __all__ = (
     "AnyTarget",
     "ArgTypesInput",
     "ExecutableType",
-    "TableTarget",
     "SequenceType",
+    "TableTarget",
 )

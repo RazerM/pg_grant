@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Any, List, NoReturn, Optional, Tuple, overload
+from typing import TYPE_CHECKING, Any, NoReturn, overload
 
 from attrs import Factory, converters, define, field
 
@@ -47,8 +47,8 @@ class Privileges:
 
     grantee: str
     grantor: str
-    privs: List[str] = Factory(list)
-    privswgo: List[str] = Factory(list)
+    privs: list[str] = Factory(list)
+    privswgo: list[str] = Factory(list)
 
     if TYPE_CHECKING or HAVE_SQLALCHEMY:
 
@@ -70,10 +70,10 @@ class Privileges:
             ],
             target: str,
             *,
-            schema: Optional[str] = ...,
-            arg_types: Optional[ArgTypesInput] = ...,
+            schema: str | None = ...,
+            arg_types: ArgTypesInput | None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -84,7 +84,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -95,7 +95,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -103,20 +103,20 @@ class Privileges:
             type: Literal[PgObjectType.FUNCTION],
             target: str,
             *,
-            schema: Optional[str] = ...,
+            schema: str | None = ...,
             arg_types: ArgTypesInput,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         def as_grant_statements(
             self,
             type: PgObjectType,
             target: AnyTarget,
             *,
-            schema: Optional[str] = None,
-            arg_types: Optional[ArgTypesInput] = None,
+            schema: str | None = None,
+            arg_types: ArgTypesInput | None = None,
             quote_subname: bool = True,
-        ) -> List[ExecutableType]:
+        ) -> list[ExecutableType]:
             """Return array of :func:`~.sql.grant` statements that can be executed
             to grant these privileges. Refer to the function documentation for the
             meaning of `target` and additional keyword arguments.
@@ -125,7 +125,7 @@ class Privileges:
             """
             from .sql import _Grant as grant
 
-            statements: List[ExecutableType] = []
+            statements: list[ExecutableType] = []
 
             if self.privs:
                 statements.append(
@@ -174,10 +174,10 @@ class Privileges:
             ],
             target: str,
             *,
-            schema: Optional[str] = ...,
-            arg_types: Optional[ArgTypesInput] = ...,
+            schema: str | None = ...,
+            arg_types: ArgTypesInput | None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -188,7 +188,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -199,7 +199,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -207,20 +207,20 @@ class Privileges:
             type: Literal[PgObjectType.FUNCTION],
             target: str,
             *,
-            schema: Optional[str] = ...,
+            schema: str | None = ...,
             arg_types: ArgTypesInput,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]: ...
+        ) -> list[ExecutableType]: ...
 
         def as_revoke_statements(
             self,
             type: PgObjectType,
             target: AnyTarget,
             *,
-            schema: Optional[str] = None,
-            arg_types: Optional[ArgTypesInput] = None,
+            schema: str | None = None,
+            arg_types: ArgTypesInput | None = None,
             quote_subname: bool = True,
-        ) -> List[ExecutableType]:
+        ) -> list[ExecutableType]:
             """Return array of :func:`~.sql.revoke` statements that can be executed
             to revoke these privileges. Refer to the function documentation for the
             meaning of `target` and additional keyword arguments.
@@ -234,7 +234,7 @@ class Privileges:
             """
             from .sql import _Revoke as revoke
 
-            statements: List[ExecutableType] = []
+            statements: list[ExecutableType] = []
 
             if self.privs:
                 statements.append(
@@ -271,8 +271,8 @@ class Privileges:
             type: Any,
             target: Any,
             *,
-            schema: Optional[str] = None,
-            arg_types: Optional[Any] = None,
+            schema: str | None = None,
+            arg_types: Any | None = None,
             quote_subname: bool = True,
         ) -> NoReturn:
             raise RuntimeError("Missing sqlalchemy extra")
@@ -282,8 +282,8 @@ class Privileges:
             type: Any,
             target: Any,
             *,
-            schema: Optional[str] = None,
-            arg_types: Optional[Any] = None,
+            schema: str | None = None,
+            arg_types: Any | None = None,
             quote_subname: bool = True,
         ) -> NoReturn:
             raise RuntimeError("Missing sqlalchemy extra")
@@ -304,7 +304,7 @@ class RelationInfo:
     owner: str
 
     #: Access control list.
-    acl: Optional[Tuple[str, ...]] = field(converter=converters.optional(tuple))
+    acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))
 
 
 @define(kw_only=True)
@@ -322,7 +322,7 @@ class FunctionInfo(SchemaRelationInfo):
     :mod:`.query` submodule."""
 
     #: Data types of the function arguments.
-    arg_types: Tuple[str, ...] = field(converter=tuple)
+    arg_types: tuple[str, ...] = field(converter=tuple)
 
 
 @define(kw_only=True)
@@ -346,7 +346,7 @@ class ColumnInfo:
     owner: str
 
     #: Column access control list.
-    acl: Optional[Tuple[str, ...]] = field(converter=converters.optional(tuple))
+    acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))
 
 
 @define(kw_only=True)
@@ -361,4 +361,4 @@ class ParameterInfo:
     name: str
 
     #: Access control list.
-    acl: Optional[Tuple[str, ...]] = field(converter=converters.optional(tuple))
+    acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))

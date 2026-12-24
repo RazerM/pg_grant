@@ -60,7 +60,7 @@ def test_revoke_grant_schema_relations(connection, postgres_url, get, revoke, gr
     cmd = pg_dump["--schema-only", "--restrict-key=test", postgres_url]
 
     try:
-        code, dump1, err = cmd.run()
+        code, dump1, _ = cmd.run()
     except ProcessExecutionError as exc:
         if "server version mismatch" in exc.stderr:
             pytest.skip("pg_dump is older than server version")
