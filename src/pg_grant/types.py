@@ -73,8 +73,7 @@ class Privileges:
             schema: Optional[str] = ...,
             arg_types: Optional[ArgTypesInput] = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -85,8 +84,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -97,8 +95,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_grant_statements(
@@ -109,8 +106,7 @@ class Privileges:
             schema: Optional[str] = ...,
             arg_types: ArgTypesInput,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         def as_grant_statements(
             self,
@@ -181,8 +177,7 @@ class Privileges:
             schema: Optional[str] = ...,
             arg_types: Optional[ArgTypesInput] = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -193,8 +188,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -205,8 +199,7 @@ class Privileges:
             schema: None = ...,
             arg_types: None = ...,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         @overload
         def as_revoke_statements(
@@ -217,8 +210,7 @@ class Privileges:
             schema: Optional[str] = ...,
             arg_types: ArgTypesInput,
             quote_subname: bool = ...,
-        ) -> List[ExecutableType]:
-            ...
+        ) -> List[ExecutableType]: ...
 
         def as_revoke_statements(
             self,

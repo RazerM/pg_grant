@@ -158,8 +158,7 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
         else:
             if arg_types is None:
                 raise ValueError(
-                    "Must use an empty sequence if function has "
-                    "no arguments, not None."
+                    "Must use an empty sequence if function has no arguments, not None."
                 )
 
             str_arg_types = ", ".join([preparer.quote(t) for t in arg_types])
@@ -233,8 +232,7 @@ def grant(
     schema: None = ...,
     arg_types: None = ...,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 @overload
@@ -248,8 +246,7 @@ def grant(
     schema: None = ...,
     arg_types: None = ...,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 @overload
@@ -263,8 +260,7 @@ def grant(
     schema: Optional[str] = ...,
     arg_types: ArgTypesInput,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 def grant(
@@ -352,8 +348,7 @@ def revoke(
     schema: None = ...,
     arg_types: None = ...,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 @overload
@@ -367,8 +362,7 @@ def revoke(
     schema: None = ...,
     arg_types: None = ...,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 @overload
@@ -382,8 +376,7 @@ def revoke(
     schema: Optional[str] = ...,
     arg_types: ArgTypesInput,
     quote_subname: bool = ...,
-) -> Executable:
-    ...
+) -> Executable: ...
 
 
 def revoke(

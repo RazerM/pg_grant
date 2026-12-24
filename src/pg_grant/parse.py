@@ -147,7 +147,9 @@ def parse_acl_item(
             >>> import psycopg
             >>> from psycopg.sql import Identifier
             >>> conn = psycopg.connect(...)
-            >>> parse_acl_item("alice=r/bob", subname=Identifier("user").as_string(conn))
+            >>> parse_acl_item(
+            ...     "alice=r/bob", subname=Identifier("user").as_string(conn)
+            ... )
             >>> privs.privs
             ['SELECT ("user")']
 
