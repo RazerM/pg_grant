@@ -1,0 +1,2 @@
+:func:`~pg_grant.parse.parse_acl` and :func:`~pg_grant.parse.parse_acl_item` only reduce table privileges to ``ALL`` if they include ``MAINTAIN``.
+For PostgreSQL 16 and earlier, they return each privilege instead.

@@ -14,6 +14,7 @@ Contents:
    installation
    usage
    module
+   changelog
 
 Indices and tables
 ==================

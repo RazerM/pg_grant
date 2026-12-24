@@ -4,6 +4,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 from importlib.metadata import distribution
+from pathlib import Path
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -24,6 +25,7 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
+    "sphinxcontrib.towncrier.ext",
 ]
 
 templates_path = ["_templates"]
@@ -51,3 +53,8 @@ autodoc_member_order = "bysource"
 napoleon_numpy_docstring = False
 
 inheritance_graph_attrs = {"bgcolor": "transparent"}
+
+# Render pending newsfragments at the top of the change log, so that previews
+# built from pull requests show their entries.
+towncrier_draft_include_empty = False
+towncrier_draft_working_directory = str(Path(__file__).resolve().parent.parent)

@@ -1,0 +1,1 @@
+``PgObjectType.DOMAIN`` to parse, grant and revoke privileges on domains.
