@@ -56,7 +56,8 @@ revoke_function_acls = partial(_priv_acls, type_=PgObjectType.FUNCTION, revoke=T
     ],
 )
 def test_revoke_grant_schema_relations(connection, postgres_url, get, revoke, grant):
-    cmd = pg_dump["--schema-only", postgres_url]
+    # pg_dump uses a random restrict key by default, so no two dumps are equal.
+    cmd = pg_dump["--schema-only", "--restrict-key=test", postgres_url]
 
     try:
         code, dump1, err = cmd.run()
