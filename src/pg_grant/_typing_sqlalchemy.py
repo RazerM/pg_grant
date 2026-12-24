@@ -1,16 +1,9 @@
-import sys
-from typing import Any, List, Tuple, Type, Union
+from typing import Any, List, Tuple, Type, TypeAlias, Union
 
 from sqlalchemy import Executable
 from sqlalchemy import Sequence as SequenceType
 from sqlalchemy import TableClause
 from sqlalchemy.orm import Mapper
-
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-
 
 ExecutableType: TypeAlias = Executable
 TableTarget: TypeAlias = Union[

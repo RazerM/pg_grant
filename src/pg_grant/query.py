@@ -1,7 +1,16 @@
-import sys
 import typing as t
 from enum import Enum
-from typing import Any, List, Mapping, Optional, Sequence, Tuple, TypeVar, Union
+from typing import (
+    Any,
+    List,
+    Mapping,
+    Optional,
+    Sequence,
+    Tuple,
+    TypeAlias,
+    TypeVar,
+    Union,
+)
 
 from sqlalchemy import (
     ARRAY,
@@ -26,11 +35,6 @@ from .types import (
     RelationInfo,
     SchemaRelationInfo,
 )
-
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
 
 __all__ = (
     "get_all_table_acls",

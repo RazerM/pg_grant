@@ -13,7 +13,7 @@
 
 ### Changed
 
-- Python 3.8 or later is required.
+- Python 3.11 or later is required.
 - The following arguments for `grant` and `revoke` are now keyword-only:
   - `grant_option`
   - `schema`
