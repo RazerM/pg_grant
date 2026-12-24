@@ -2,7 +2,7 @@
 
 ## [Unreleased][unreleased]
 
-**This release supports SQLAlchemy 2.0 or later**
+**This release supports SQLAlchemy 2.0.31 or later**
 
 ### Added
 
@@ -10,10 +10,14 @@
 - `get_parameter_acl`
 - `PgOjectType.DOMAIN`
 - `PgOjectType.PARAMETER`
+- The `MAINTAIN` privilege, added in PostgreSQL 17.
 
 ### Changed
 
-- Python 3.8 or later is required.
+- Python 3.11 or later is required.
+- `parse_acl` and `parse_acl_item` only reduce table privileges to `ALL` if they
+  include `MAINTAIN`. For PostgreSQL 16 and earlier, they return each privilege
+  instead.
 - The following arguments for `grant` and `revoke` are now keyword-only:
   - `grant_option`
   - `schema`

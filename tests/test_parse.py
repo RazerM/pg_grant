@@ -61,6 +61,7 @@ parse_data = [
     ("bob=T/alice", "bob", "alice", ["TEMPORARY"], []),
     ("bob=s/alice", "bob", "alice", ["SET"], []),
     ("bob=A/alice", "bob", "alice", ["ALTER SYSTEM"], []),
+    ("bob=m/alice", "bob", "alice", ["MAINTAIN"], []),
     ("bob=a*/alice", "bob", "alice", [], ["INSERT"]),
     ("bob=r*/alice", "bob", "alice", [], ["SELECT"]),
     ("bob=w*/alice", "bob", "alice", [], ["UPDATE"]),
@@ -75,12 +76,30 @@ parse_data = [
     ("bob=T*/alice", "bob", "alice", [], ["TEMPORARY"]),
     ("bob=s*/alice", "bob", "alice", [], ["SET"]),
     ("bob=A*/alice", "bob", "alice", [], ["ALTER SYSTEM"]),
+    ("bob=m*/alice", "bob", "alice", [], ["MAINTAIN"]),
 ]
 
 parse_table_data = [
-    ("alice=arwdDxt/alice", "alice", "alice", ["ALL"], []),
-    ("alice=a*r*w*d*D*x*t*/alice", "alice", "alice", [], ["ALL"]),
-    ("bob=arwdDxt/alice", "bob", "alice", ["ALL"], []),
+    ("alice=arwdDxtm/alice", "alice", "alice", ["ALL"], []),
+    ("alice=a*r*w*d*D*x*t*m*/alice", "alice", "alice", [], ["ALL"]),
+    ("bob=arwdDxtm/alice", "bob", "alice", ["ALL"], []),
+    # This is every privilege before PostgreSQL 17, but ALL would also include
+    # MAINTAIN on later versions.
+    (
+        "bob=arwdDxt/alice",
+        "bob",
+        "alice",
+        [
+            "SELECT",
+            "UPDATE",
+            "INSERT",
+            "REFERENCES",
+            "DELETE",
+            "TRIGGER",
+            "TRUNCATE",
+        ],
+        [],
+    ),
     (
         "bob=arwdDx/alice",
         "bob",
@@ -102,6 +121,7 @@ parse_table_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", ["MAINTAIN"], []),
     ("bob=a*/alice", "bob", "alice", [], ["INSERT"]),
     ("bob=r*/alice", "bob", "alice", [], ["SELECT"]),
     ("bob=w*/alice", "bob", "alice", [], ["UPDATE"]),
@@ -116,6 +136,7 @@ parse_table_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], ["MAINTAIN"]),
 ]
 
 parse_sequence_data = [
@@ -137,6 +158,7 @@ parse_sequence_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], ["SELECT"]),
     ("bob=w*/alice", "bob", "alice", [], ["UPDATE"]),
@@ -151,6 +173,7 @@ parse_sequence_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_function_data = [
@@ -171,6 +194,7 @@ parse_function_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -185,6 +209,7 @@ parse_function_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_language_data = [
@@ -205,6 +230,7 @@ parse_language_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -219,6 +245,7 @@ parse_language_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_schema_data = [
@@ -240,6 +267,7 @@ parse_schema_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -254,6 +282,7 @@ parse_schema_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_database_data = [
@@ -275,6 +304,7 @@ parse_database_data = [
     ("bob=T/alice", "bob", "alice", ["TEMPORARY"], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -289,6 +319,7 @@ parse_database_data = [
     ("bob=T*/alice", "bob", "alice", [], ["TEMPORARY"]),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_tablespace_data = [
@@ -309,6 +340,7 @@ parse_tablespace_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -323,6 +355,7 @@ parse_tablespace_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_type_data = parse_language_data
@@ -347,6 +380,7 @@ parse_foreign_table_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], ["ALL"]),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -361,6 +395,7 @@ parse_foreign_table_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_lob_data = [
@@ -382,6 +417,7 @@ parse_lob_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], ["SELECT"]),
     ("bob=w*/alice", "bob", "alice", [], ["UPDATE"]),
@@ -396,6 +432,7 @@ parse_lob_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_col_data = [
@@ -423,6 +460,7 @@ parse_col_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", [], []),
     ("bob=A/alice", "bob", "alice", [], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], ["INSERT (id)"]),
     ("bob=r*/alice", "bob", "alice", [], ["SELECT (id)"]),
     ("bob=w*/alice", "bob", "alice", [], ["UPDATE (id)"]),
@@ -437,6 +475,7 @@ parse_col_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], []),
     ("bob=A*/alice", "bob", "alice", [], []),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 parse_param_data = [
@@ -457,6 +496,7 @@ parse_param_data = [
     ("bob=T/alice", "bob", "alice", [], []),
     ("bob=s/alice", "bob", "alice", ["SET"], []),
     ("bob=A/alice", "bob", "alice", ["ALTER SYSTEM"], []),
+    ("bob=m/alice", "bob", "alice", [], []),
     ("bob=a*/alice", "bob", "alice", [], []),
     ("bob=r*/alice", "bob", "alice", [], []),
     ("bob=w*/alice", "bob", "alice", [], []),
@@ -471,6 +511,7 @@ parse_param_data = [
     ("bob=T*/alice", "bob", "alice", [], []),
     ("bob=s*/alice", "bob", "alice", [], ["SET"]),
     ("bob=A*/alice", "bob", "alice", [], ["ALTER SYSTEM"]),
+    ("bob=m*/alice", "bob", "alice", [], []),
 ]
 
 

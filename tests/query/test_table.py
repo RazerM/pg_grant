@@ -24,11 +24,19 @@ def as_set(v):
         return set(v)
 
 
+def expected_for_server(connection, acls):
+    """PostgreSQL 17 added MAINTAIN, which owners are granted by default."""
+    server_version = connection.connection.dbapi_connection.info.server_version
+    if acls is None or server_version < 170000:
+        return acls
+    return {acl.replace("alice=arwdDxt/", "alice=arwdDxtm/") for acl in acls}
+
+
 @pytest.mark.parametrize("name, acls", expected_acls["public"].items())
 def test_get_table_acl_visible(connection, name, acls):
     """Find visible (i.e. in search path) tables matching ``name``."""
     table = get_table_acl(connection, name)
-    assert as_set(table.acl) == acls
+    assert as_set(table.acl) == expected_for_server(connection, acls)
 
 
 @pytest.mark.parametrize(
@@ -42,7 +50,7 @@ def test_get_table_acl_visible(connection, name, acls):
 def test_get_table_acl_schema(connection, schema, name, acls):
     """Find tables from ``schema`` matching ``name``."""
     table = get_table_acl(connection, name, schema)
-    assert as_set(table.acl) == acls
+    assert as_set(table.acl) == expected_for_server(connection, acls)
 
 
 def test_get_all_table_acls(connection):
@@ -60,7 +68,8 @@ def test_get_all_table_acls(connection):
         if table.name not in expected_acls[table.schema]:
             continue
 
-        assert as_set(table.acl) == expected_acls[table.schema][table.name]
+        acls = expected_acls[table.schema][table.name]
+        assert as_set(table.acl) == expected_for_server(connection, acls)
         tested += 1
 
     assert tested == sum(len(v) for v in expected_acls.values())

@@ -1,50 +1,78 @@
 [build-system]
-requires = ["setuptools>=64"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [project]
 name = "pg_grant"
 version = "0.4.0"
 description = "Parse PostgreSQL privileges"
 readme = "README.rst"
-requires-python = ">=3.8"
-license = { text = "MIT" }
+requires-python = ">=3.11"
+license = "MIT"
 authors = [
     { name = "Frazer McLean", email = "frazer@frazermclean.co.uk" },
 ]
 keywords = ["postgres", "acl", "grant", "revoke"]
 classifiers = [
     "Development Status :: 4 - Beta",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "attrs>=21.3",
-    "typing_extensions; python_version<'3.9'"
+    "attrs>=24.2.0",
 ]
 
 [project.optional-dependencies]
-sqlalchemy = ["sqlalchemy>=2"]
-test = ["plumbum", "pytest", "sqlalchemy[postgresql_psycopg]>=2"]
-docs = ["pg_grant[sqlalchemy]", "sphinx>=6", "furo"]
-docstest = ["pg_grant[docs]", "doc8"]
-pep8test = ["flake8", "pep8-naming"]
+sqlalchemy = ["sqlalchemy>=2.0.31"]
+
+[dependency-groups]
+dev = [
+    { include-group = "check-sdist" },
+    { include-group = "coverage" },
+    { include-group = "nox" },
+    { include-group = "test" },
+]
+check-sdist = [
+    "check-sdist>=1.5.0",
+]
+coverage = [
+    "coverage[toml]>=7.14.1",
+]
+docs = [
+    "furo>=2025.12.19",
+    "sphinx>=9.1.0",
+]
+nox = [
+    "nox>=2026.4.10",
+]
+test = [
+    "plumbum>=1.9.0",
+    "pytest>=9.0.3",
+    "sqlalchemy[postgresql-psycopg]>=2.0.31",
+]
 
 [project.urls]
 Documentation = "https://pg-grant.readthedocs.io"
 "Source Code" = "https://github.com/RazerM/pg_grant"
 
-[tool.setuptools]
-package-dir = { "" = "src" }
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.13" }
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["src/pg_grant", "tests/"]
+parallel = true
+
+[tool.coverage.paths]
+source = ["src/pg_grant", ".nox/**/site-packages/pg_grant"]
 
 [tool.pytest.ini_options]
 addopts = "-r s"
-
-[tool.doc8]
-ignore-path = "docs/_build/"
 
 [tool.isort]
 profile = "black"

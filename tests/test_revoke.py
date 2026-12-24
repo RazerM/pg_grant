@@ -44,6 +44,7 @@ class ModelB(Base):
         (["ALL"], "public", "REVOKE ALL ON TABLE mytable FROM public"),
         (["ALL"], "grant", 'REVOKE ALL ON TABLE mytable FROM "grant"'),
         (["SELECT"], "alice", "REVOKE SELECT ON TABLE mytable FROM alice"),
+        (["MAINTAIN"], "alice", "REVOKE MAINTAIN ON TABLE mytable FROM alice"),
         (
             ["SELECT", "INSERT"],
             "alice",

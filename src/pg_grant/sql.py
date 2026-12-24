@@ -1,6 +1,16 @@
 import re
-import sys
-from typing import Any, ClassVar, List, Literal, Optional, Tuple, Union, cast, overload
+from typing import (
+    Any,
+    ClassVar,
+    List,
+    Literal,
+    Optional,
+    Tuple,
+    TypeAlias,
+    Union,
+    cast,
+    overload,
+)
 
 from sqlalchemy import FromClause, Sequence, inspect
 from sqlalchemy.ext.compiler import compiles
@@ -10,19 +20,14 @@ from sqlalchemy.sql.expression import ClauseElement, Executable
 from ._typing_sqlalchemy import AnyTarget, ArgTypesInput, TableTarget
 from .types import PgObjectType
 
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-
 __all__ = (
     "grant",
     "revoke",
 )
 
 _re_valid_priv = re.compile(
-    r"(SELECT|UPDATE|INSERT|DELETE|TRUNCATE|REFERENCES|TRIGGER|EXECUTE|USAGE"
-    r"|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL)(?:\s+\((.*)\))?"
+    r"(SELECT|UPDATE|INSERT|DELETE|TRUNCATE|REFERENCES|TRIGGER|MAINTAIN"
+    r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL)(?:\s+\((.*)\))?"
 )
 
 
