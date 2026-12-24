@@ -13,26 +13,17 @@ repos:
     rev: v3.1.0
     hooks:
       - id: prettier
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.22.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6 # also update pyproject.toml
     hooks:
-      - id: pyupgrade
-        args: [--py38-plus]
-  - repo: https://github.com/timothycrosley/isort
-    rev: 5.13.2
-    hooks:
-      - id: isort
-  - repo: https://github.com/PyCQA/flake8
-    rev: 7.0.0
-    hooks:
-      - id: flake8
-  - repo: https://github.com/psf/black
-    rev: 23.12.1
-    hooks:
-      - id: black
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  # ruff formats code in docstrings and Markdown, but not in reStructuredText.
   - repo: https://github.com/adamchainz/blacken-docs
     rev: 1.16.0
     hooks:
       - id: blacken-docs
+        types: [rst]
         additional_dependencies:
           - black==23.12.1

@@ -35,6 +35,7 @@ dev = [
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
+    "ruff==0.17.6",
 ]
 check-sdist = [
     "check-sdist>=1.5.0",
@@ -74,9 +75,11 @@ source = ["src/pg_grant", ".nox/**/site-packages/pg_grant"]
 [tool.pytest.ini_options]
 addopts = "-r s"
 
-[tool.isort]
-profile = "black"
-known_first_party = ["pg_grant"]
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+extend-select = ["RUF"]
 
 [tool.mypy]
 warn_unused_configs = true
