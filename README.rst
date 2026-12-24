@@ -30,14 +30,16 @@ Example
     >>> with engine.connect() as conn:
     ...     get_table_acl(conn, "table2")
     ...
-    SchemaRelationInfo(oid=138067, name='table2', owner='alice', acl=['alice=arwdDxt/alice', 'bob=arwdDxt/alice'], schema='public')
+    SchemaRelationInfo(oid=138067, name='table2', owner='alice', acl=('alice=arwdDxtm/alice', 'bob=arwdDxtm/alice'), schema='public')
 
     >>> from pg_grant import PgObjectType
     >>> from pg_grant.sql import revoke
     >>> stmt = revoke(["SELECT"], PgObjectType.TABLE, "table2", "bob")
     >>> str(stmt)
     'REVOKE SELECT ON TABLE table2 FROM bob'
-    >>> engine.execute(stmt)
+    >>> with engine.begin() as conn:
+    ...     conn.execute(stmt)
+    ...
 
 Authors
 ~~~~~~~
