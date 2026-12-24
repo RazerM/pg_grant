@@ -1,16 +1,7 @@
 import typing as t
+from collections.abc import Mapping, Sequence
 from enum import Enum
-from typing import (
-    Any,
-    List,
-    Mapping,
-    Optional,
-    Sequence,
-    Tuple,
-    TypeAlias,
-    TypeVar,
-    Union,
-)
+from typing import Any, TypeAlias, TypeVar
 
 from sqlalchemy import (
     ARRAY,
@@ -37,26 +28,26 @@ from .types import (
 )
 
 __all__ = (
-    "get_all_table_acls",
-    "get_table_acl",
     "get_all_column_acls",
-    "get_column_acls",
-    "get_all_sequence_acls",
-    "get_sequence_acl",
-    "get_all_function_acls",
-    "get_function_acl",
-    "get_all_language_acls",
-    "get_language_acl",
-    "get_all_schema_acls",
-    "get_schema_acl",
     "get_all_database_acls",
-    "get_database_acl",
-    "get_all_tablespace_acls",
-    "get_tablespace_acl",
-    "get_all_type_acls",
-    "get_type_acl",
+    "get_all_function_acls",
+    "get_all_language_acls",
     "get_all_parameter_acls",
+    "get_all_schema_acls",
+    "get_all_sequence_acls",
+    "get_all_table_acls",
+    "get_all_tablespace_acls",
+    "get_all_type_acls",
+    "get_column_acls",
+    "get_database_acl",
+    "get_function_acl",
+    "get_language_acl",
     "get_parameter_acl",
+    "get_schema_acl",
+    "get_sequence_acl",
+    "get_table_acl",
+    "get_tablespace_acl",
+    "get_type_acl",
 )
 
 pg_table_is_visible = func.pg_catalog.pg_table_is_visible
@@ -67,11 +58,11 @@ unnest = func.unnest
 coalesce = func.coalesce
 canonical_type = func.pg_temp.pg_grant_canonical_type
 
-TP = TypeVar("TP", bound=Tuple[Any, ...])
-Connectable: TypeAlias = Union[Connection, Session]
+TP = TypeVar("TP", bound=tuple[Any, ...])
+Connectable: TypeAlias = Connection | Session
 
 
-class PgRelKind(Enum):
+class _PgRelKind(Enum):
     TABLE = "r"
     INDEX = "i"
     SEQUENCE = "S"
@@ -197,11 +188,11 @@ _pg_attribute_stmt = (
         # need to cast for PostgreSQL < 13 on psycopg3
         cast(pg_class.c.relkind, Text).in_(
             [
-                PgRelKind.TABLE.value,
-                PgRelKind.VIEW.value,
-                PgRelKind.MATERIALIZED_VIEW.value,
-                PgRelKind.PARTITIONED_TABLE.value,
-                PgRelKind.FOREIGN_TABLE.value,
+                _PgRelKind.TABLE.value,
+                _PgRelKind.VIEW.value,
+                _PgRelKind.MATERIALIZED_VIEW.value,
+                _PgRelKind.PARTITIONED_TABLE.value,
+                _PgRelKind.FOREIGN_TABLE.value,
             ]
         )
     )
@@ -294,7 +285,7 @@ _pg_parameter_stmt = select(
 
 
 def _filter_pg_class_stmt(
-    stmt: Select[TP], schema: Optional[str] = None, rel_name: Optional[str] = None
+    stmt: Select[TP], schema: str | None = None, rel_name: str | None = None
 ) -> Select[TP]:
     if schema is not None:
         stmt = stmt.where(pg_namespace.c.nspname == schema)
@@ -311,9 +302,9 @@ def _filter_pg_class_stmt(
 
 
 def _filter_pg_proc_stmt(
-    schema: Optional[str] = None,
-    function_name: Optional[str] = None,
-    arg_types: Optional[ArgTypesInput] = None,
+    schema: str | None = None,
+    function_name: str | None = None,
+    arg_types: ArgTypesInput | None = None,
 ) -> Select[Any]:
     stmt = _pg_proc_stmt
 
@@ -349,7 +340,7 @@ def _filter_pg_proc_stmt(
 
 
 def _filter_pg_type_stmt(
-    schema: Optional[str] = None, type_name: Optional[str] = None
+    schema: str | None = None, type_name: str | None = None
 ) -> Select[Any]:
     stmt = _pg_type_stmt
 
@@ -365,33 +356,33 @@ def _filter_pg_type_stmt(
 
 
 def _table_stmt(
-    schema: Optional[str] = None, table_name: Optional[str] = None
+    schema: str | None = None, table_name: str | None = None
 ) -> Select[Any]:
     stmt = _filter_pg_class_stmt(_pg_class_stmt, schema=schema, rel_name=table_name)
     return stmt.where(
         # need to cast for PostgreSQL < 13 on psycopg3
         cast(pg_class.c.relkind, Text).in_(
             [
-                PgRelKind.TABLE.value,
-                PgRelKind.VIEW.value,
-                PgRelKind.MATERIALIZED_VIEW.value,
-                PgRelKind.PARTITIONED_TABLE.value,
-                PgRelKind.FOREIGN_TABLE.value,
+                _PgRelKind.TABLE.value,
+                _PgRelKind.VIEW.value,
+                _PgRelKind.MATERIALIZED_VIEW.value,
+                _PgRelKind.PARTITIONED_TABLE.value,
+                _PgRelKind.FOREIGN_TABLE.value,
             ]
         )
     )
 
 
 def _sequence_stmt(
-    schema: Optional[str] = None, sequence_name: Optional[str] = None
+    schema: str | None = None, sequence_name: str | None = None
 ) -> Select[Any]:
     stmt = _filter_pg_class_stmt(_pg_class_stmt, schema=schema, rel_name=sequence_name)
-    return stmt.where(pg_class.c.relkind == PgRelKind.SEQUENCE.value)
+    return stmt.where(pg_class.c.relkind == _PgRelKind.SEQUENCE.value)
 
 
 def get_all_table_acls(
-    conn: Connectable, schema: Optional[str] = None
-) -> List[SchemaRelationInfo]:
+    conn: Connectable, schema: str | None = None
+) -> list[SchemaRelationInfo]:
     """Get privileges for all tables, views, materialized views, and foreign
     tables.
 
@@ -408,7 +399,7 @@ def get_all_table_acls(
 
 
 def get_table_acl(
-    conn: Connectable, name: str, schema: Optional[str] = None
+    conn: Connectable, name: str, schema: str | None = None
 ) -> SchemaRelationInfo:
     """Get privileges for the table, view, materialized view, or foreign table
     specified by `name`.
@@ -427,8 +418,8 @@ def get_table_acl(
 
 
 def get_all_column_acls(
-    conn: Connectable, schema: Optional[str] = None
-) -> List[ColumnInfo]:
+    conn: Connectable, schema: str | None = None
+) -> list[ColumnInfo]:
     """Get privileges for all table, view, materialized view, and foreign
     table columns.
 
@@ -445,8 +436,8 @@ def get_all_column_acls(
 
 
 def get_column_acls(
-    conn: Connectable, table_name: str, schema: Optional[str] = None
-) -> List[ColumnInfo]:
+    conn: Connectable, table_name: str, schema: str | None = None
+) -> list[ColumnInfo]:
     """Get column privileges for the table, view, materialized view, or foreign
     table specified by `name`.
 
@@ -464,8 +455,8 @@ def get_column_acls(
 
 
 def get_all_sequence_acls(
-    conn: Connectable, schema: Optional[str] = None
-) -> List[SchemaRelationInfo]:
+    conn: Connectable, schema: str | None = None
+) -> list[SchemaRelationInfo]:
     """Unless `schema` is given, returns all sequences from all schemas.
 
     Returns:
@@ -479,7 +470,7 @@ def get_all_sequence_acls(
 
 
 def get_sequence_acl(
-    conn: Connectable, sequence: str, schema: Optional[str] = None
+    conn: Connectable, sequence: str, schema: str | None = None
 ) -> SchemaRelationInfo:
     """If `schema` is not given, the sequence must be visible in the search
     path.
@@ -522,8 +513,8 @@ def _make_canonical_type_function(conn: Connectable) -> None:
 
 
 def get_all_function_acls(
-    conn: Connectable, schema: Optional[str] = None
-) -> List[FunctionInfo]:
+    conn: Connectable, schema: str | None = None
+) -> list[FunctionInfo]:
     """Unless `schema` is given, returns all functions from all schemas.
 
     Returns:
@@ -541,7 +532,7 @@ def get_function_acl(
     conn: Connectable,
     function_name: str,
     arg_types: ArgTypesInput,
-    schema: Optional[str] = None,
+    schema: str | None = None,
 ) -> FunctionInfo:
     """If `schema` is not given, the function must be visible in the search path.
 
@@ -566,7 +557,7 @@ def get_function_acl(
     return FunctionInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def get_all_language_acls(conn: Connectable) -> List[RelationInfo]:
+def get_all_language_acls(conn: Connectable) -> list[RelationInfo]:
     """
     Returns:
         List of :class:`~.types.RelationInfo` objects.
@@ -589,7 +580,7 @@ def get_language_acl(conn: Connectable, language: str) -> RelationInfo:
     return RelationInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def get_all_schema_acls(conn: Connectable) -> List[RelationInfo]:
+def get_all_schema_acls(conn: Connectable) -> list[RelationInfo]:
     """
     Returns:
         List of :class:`~.types.RelationInfo` objects.
@@ -612,7 +603,7 @@ def get_schema_acl(conn: Connectable, schema: str) -> RelationInfo:
     return RelationInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def get_all_database_acls(conn: Connectable) -> List[RelationInfo]:
+def get_all_database_acls(conn: Connectable) -> list[RelationInfo]:
     """
     Returns:
         List of :class:`~.types.RelationInfo` objects.
@@ -635,7 +626,7 @@ def get_database_acl(conn: Connectable, database: str) -> RelationInfo:
     return RelationInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def get_all_tablespace_acls(conn: Connectable) -> List[RelationInfo]:
+def get_all_tablespace_acls(conn: Connectable) -> list[RelationInfo]:
     """
     Returns:
         List of :class:`~.types.RelationInfo` objects.
@@ -659,8 +650,8 @@ def get_tablespace_acl(conn: Connectable, tablespace: str) -> RelationInfo:
 
 
 def get_all_type_acls(
-    conn: Connectable, schema: Optional[str] = None
-) -> List[SchemaRelationInfo]:
+    conn: Connectable, schema: str | None = None
+) -> list[SchemaRelationInfo]:
     """Unless `schema` is given, returns all types from all schemas.
 
     Returns:
@@ -674,7 +665,7 @@ def get_all_type_acls(
 
 
 def get_type_acl(
-    conn: Connectable, type_name: str, schema: Optional[str] = None
+    conn: Connectable, type_name: str, schema: str | None = None
 ) -> SchemaRelationInfo:
     """If `schema` is not given, the type must be visible in the search path.
 
@@ -688,7 +679,7 @@ def get_type_acl(
     return SchemaRelationInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def get_all_parameter_acls(conn: Connectable) -> List[ParameterInfo]:
+def get_all_parameter_acls(conn: Connectable) -> list[ParameterInfo]:
     """Return all parameters which have non-default ACLs.
 
     Returns:
@@ -700,7 +691,7 @@ def get_all_parameter_acls(conn: Connectable) -> List[ParameterInfo]:
     ]
 
 
-def get_parameter_acl(conn: Connectable, parameter: str) -> Optional[ParameterInfo]:
+def get_parameter_acl(conn: Connectable, parameter: str) -> ParameterInfo | None:
     """Return information of the given parameter.
 
     Returns:

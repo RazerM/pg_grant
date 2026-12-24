@@ -1,9 +1,7 @@
-from typing import List, Optional, Tuple, Union
-
 from .types import PgObjectType, Privileges
 
 
-def _get_acl_username(acl: str) -> Tuple[int, str]:
+def _get_acl_username(acl: str) -> tuple[int, str]:
     """Port of ``copyAclUserName`` from ``dumputils.c``"""
     i = 0
     output = ""
@@ -37,7 +35,7 @@ def _get_acl_username(acl: str) -> Tuple[int, str]:
     return i, output
 
 
-def get_default_privileges(type: PgObjectType, owner: str) -> List[Privileges]:
+def get_default_privileges(type: PgObjectType, owner: str) -> list[Privileges]:
     """Return a list of :class:`~pg_grant.types.Privileges` objects matching the
     default privileges for that type.
 
@@ -82,10 +80,10 @@ def get_default_privileges(type: PgObjectType, owner: str) -> List[Privileges]:
 
 
 def parse_acl(
-    acl: Union[List[str], Tuple[str, ...]],
-    type: Optional[PgObjectType] = None,
-    subname: Optional[str] = None,
-) -> List[Privileges]:
+    acl: list[str] | tuple[str, ...],
+    type: PgObjectType | None = None,
+    subname: str | None = None,
+) -> list[Privileges]:
     """
 
     Parameters:
@@ -106,8 +104,8 @@ def parse_acl(
 
 def parse_acl_item(
     acl_item: str,
-    type: Optional[PgObjectType] = None,
-    subname: Optional[str] = None,
+    type: PgObjectType | None = None,
+    subname: str | None = None,
 ) -> Privileges:
     """Port of ``parseAclItem`` from `dumputils.c`_
 
@@ -147,7 +145,9 @@ def parse_acl_item(
             >>> import psycopg
             >>> from psycopg.sql import Identifier
             >>> conn = psycopg.connect(...)
-            >>> parse_acl_item("alice=r/bob", subname=Identifier("user").as_string(conn))
+            >>> parse_acl_item(
+            ...     "alice=r/bob", subname=Identifier("user").as_string(conn)
+            ... )
             >>> privs.privs
             ['SELECT ("user")']
 
@@ -241,11 +241,12 @@ def parse_acl_item(
         convert_priv("T", "TEMPORARY")
     elif type is PgObjectType.TABLESPACE:
         convert_priv("C", "CREATE")
-    elif type is PgObjectType.TYPE:
+    # A branch for each type is easier to compare with dumputils.c.
+    elif type is PgObjectType.TYPE:  # noqa: SIM114
         convert_priv("U", "USAGE")
-    elif type is PgObjectType.DOMAIN:
+    elif type is PgObjectType.DOMAIN:  # noqa: SIM114
         convert_priv("U", "USAGE")
-    elif type is PgObjectType.FOREIGN_DATA_WRAPPER:
+    elif type is PgObjectType.FOREIGN_DATA_WRAPPER:  # noqa: SIM114
         convert_priv("U", "USAGE")
     elif type is PgObjectType.FOREIGN_SERVER:
         convert_priv("U", "USAGE")

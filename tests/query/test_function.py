@@ -107,7 +107,7 @@ def test_missing_args(function_name, arg_types):
     assert exc_info.value.args[0] == msg
 
 
-@pytest.mark.parametrize("arg_types", ["a string", dict(), 1])
+@pytest.mark.parametrize("arg_types", ["a string", {}, 1])
 def test_invalid_arg_types_parameter(arg_types):
     with pytest.raises(TypeError) as exc_info:
         get_function_acl(Mock(), "fun1", arg_types)

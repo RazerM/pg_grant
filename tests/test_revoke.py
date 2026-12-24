@@ -1,3 +1,4 @@
+from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
@@ -32,7 +33,7 @@ class ModelA(Base):
 
 class ModelB(Base):
     __tablename__ = "users"
-    __table_args__ = {"schema": "s"}
+    __table_args__: ClassVar = {"schema": "s"}
     id: Mapped[int] = mapped_column(primary_key=True)
 
 
