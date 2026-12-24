@@ -51,6 +51,14 @@ jobs:
       - uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" # v10.4.2
         with:
           enable-cache: true
+      # Older versions of pg_dump can't dump from newer servers.
+      - name: "Install pg_dump ${{ matrix.postgres-version }}"
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install --yes "postgresql-client-$POSTGRES_VERSION"
+          echo "/usr/lib/postgresql/$POSTGRES_VERSION/bin" >> "$GITHUB_PATH"
+        env:
+          POSTGRES_VERSION: "${{ matrix.postgres-version }}"
       - name: "Install dependencies"
         run: |
           python -VV
