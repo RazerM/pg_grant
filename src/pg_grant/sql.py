@@ -44,7 +44,7 @@ def _as_table(element: Any) -> FromClause:
 
 # This could accept Sequence[str] but I think there's more utility to
 # `privileges="SELECT" being a type error than allowing it.
-PrivilegesInput: TypeAlias = list[str] | tuple[str] | Literal["ALL"]
+PrivilegesInput: TypeAlias = list[str] | tuple[str, ...] | Literal["ALL"]
 
 
 class _GrantRevoke(Executable, ClauseElement):
