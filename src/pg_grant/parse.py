@@ -59,7 +59,7 @@ def get_default_privileges(type: PgObjectType, owner: str) -> list[Privileges]:
     # EXECUTE privilege for functions; and USAGE privilege for languages."
     if type is PgObjectType.DATABASE:
         public_privs = ["CONNECT", "TEMPORARY"]
-    elif type is PgObjectType.FUNCTION:
+    elif type in {PgObjectType.FUNCTION, PgObjectType.PROCEDURE}:
         public_privs = ["EXECUTE"]
     elif type is PgObjectType.LANGUAGE:
         public_privs = ["USAGE"]
@@ -228,7 +228,10 @@ def parse_acl_item(
                 convert_priv("D", "TRUNCATE")
                 convert_priv("m", "MAINTAIN")
 
-    elif type is PgObjectType.FUNCTION:
+    # A branch for each type is easier to compare with dumputils.c.
+    elif type is PgObjectType.FUNCTION:  # noqa: SIM114
+        convert_priv("X", "EXECUTE")
+    elif type is PgObjectType.PROCEDURE:
         convert_priv("X", "EXECUTE")
     elif type is PgObjectType.LANGUAGE:
         convert_priv("U", "USAGE")
@@ -241,7 +244,6 @@ def parse_acl_item(
         convert_priv("T", "TEMPORARY")
     elif type is PgObjectType.TABLESPACE:
         convert_priv("C", "CREATE")
-    # A branch for each type is easier to compare with dumputils.c.
     elif type is PgObjectType.TYPE:  # noqa: SIM114
         convert_priv("U", "USAGE")
     elif type is PgObjectType.DOMAIN:  # noqa: SIM114

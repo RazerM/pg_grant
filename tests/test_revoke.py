@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.sql import quoted_name
 
 from pg_grant import PgObjectType, Privileges
 from pg_grant.sql import revoke
@@ -138,12 +139,44 @@ def test_compile_revoke_type_target(target, schema, compiled):
             None,
             'REVOKE ALL ON FUNCTION "user"(text, integer) FROM alice',
         ),
+        (
+            "t",
+            ("double precision", quoted_name("double precision", quote=False)),
+            None,
+            'REVOKE ALL ON FUNCTION t("double precision", double precision) FROM alice',
+        ),
+        (
+            "t",
+            ("a%", quoted_name('"a%"', quote=False)),
+            None,
+            'REVOKE ALL ON FUNCTION t("a%%", "a%%") FROM alice',
+        ),
     ],
 )
 def test_compile_revoke_function_target(target, arg_types, schema, compiled):
     statement = revoke(
         ["ALL"],
         PgObjectType.FUNCTION,
+        target,
+        "alice",
+        schema=schema,
+        arg_types=arg_types,
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
+    "target, arg_types, schema, compiled",
+    [
+        ("t", (), None, "REVOKE ALL ON PROCEDURE t() FROM alice"),
+        ("user", (), "s", 'REVOKE ALL ON PROCEDURE s."user"() FROM alice'),
+        ("t", ("integer",), None, "REVOKE ALL ON PROCEDURE t(IN integer) FROM alice"),
+    ],
+)
+def test_compile_revoke_procedure_target(target, arg_types, schema, compiled):
+    statement = revoke(
+        ["ALL"],
+        PgObjectType.PROCEDURE,
         target,
         "alice",
         schema=schema,

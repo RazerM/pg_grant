@@ -25,6 +25,7 @@ class PgObjectType(Enum):
     TABLE = "TABLE"
     SEQUENCE = "SEQUENCE"
     FUNCTION = "FUNCTION"
+    PROCEDURE = "PROCEDURE"
     LANGUAGE = "LANGUAGE"
     SCHEMA = "SCHEMA"
     DATABASE = "DATABASE"
@@ -63,15 +64,17 @@ class Privileges:
                 PgObjectType.DATABASE,
                 PgObjectType.TABLESPACE,
                 PgObjectType.TYPE,
+                PgObjectType.DOMAIN,
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
                 PgObjectType.LARGE_OBJECT,
+                PgObjectType.PARAMETER,
             ],
             target: str,
             *,
             schema: str | None = ...,
-            arg_types: ArgTypesInput | None = ...,
+            arg_types: None = ...,
             quote_subname: bool = ...,
         ) -> list[ExecutableType]: ...
 
@@ -100,7 +103,7 @@ class Privileges:
         @overload
         def as_grant_statements(
             self,
-            type: Literal[PgObjectType.FUNCTION],
+            type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
             target: str,
             *,
             schema: str | None = ...,
@@ -167,15 +170,17 @@ class Privileges:
                 PgObjectType.DATABASE,
                 PgObjectType.TABLESPACE,
                 PgObjectType.TYPE,
+                PgObjectType.DOMAIN,
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
                 PgObjectType.LARGE_OBJECT,
+                PgObjectType.PARAMETER,
             ],
             target: str,
             *,
             schema: str | None = ...,
-            arg_types: ArgTypesInput | None = ...,
+            arg_types: None = ...,
             quote_subname: bool = ...,
         ) -> list[ExecutableType]: ...
 
@@ -204,7 +209,7 @@ class Privileges:
         @overload
         def as_revoke_statements(
             self,
-            type: Literal[PgObjectType.FUNCTION],
+            type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
             target: str,
             *,
             schema: str | None = ...,
@@ -321,7 +326,14 @@ class FunctionInfo(SchemaRelationInfo):
     """Holds object information and privileges as queried using the
     :mod:`.query` submodule."""
 
-    #: Data types of the function arguments.
+    #: Data types of the arguments, except for ``OUT`` arguments, written as they
+    #: would be in SQL. Types that aren't in the search path of the connection
+    #: include their schema.
+    #:
+    #: These can be passed to :func:`~.sql.grant` and :func:`~.sql.revoke`, which
+    #: don't quote them again because they are
+    #: :class:`~sqlalchemy.sql.expression.quoted_name` objects. Converting them to
+    #: plain strings, e.g. by storing them as JSON, loses that information.
     arg_types: tuple[str, ...] = field(converter=tuple)
 
 

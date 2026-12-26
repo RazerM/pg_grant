@@ -1,0 +1,1 @@
+``PgObjectType.PROCEDURE`` to parse, grant and revoke privileges on procedures.

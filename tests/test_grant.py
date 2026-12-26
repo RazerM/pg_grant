@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.sql import quoted_name
 
 from pg_grant import PgObjectType, Privileges
 from pg_grant.sql import grant
@@ -190,12 +191,44 @@ def test_compile_grant_type_target(target, schema, compiled):
             None,
             'GRANT ALL ON FUNCTION "user"(text, integer) TO alice',
         ),
+        (
+            "t",
+            ("double precision", quoted_name("double precision", quote=False)),
+            None,
+            'GRANT ALL ON FUNCTION t("double precision", double precision) TO alice',
+        ),
+        (
+            "t",
+            ("a%", quoted_name('"a%"', quote=False)),
+            None,
+            'GRANT ALL ON FUNCTION t("a%%", "a%%") TO alice',
+        ),
     ],
 )
 def test_compile_grant_function_target(target, arg_types, schema, compiled):
     statement = grant(
         ["ALL"],
         PgObjectType.FUNCTION,
+        target,
+        "alice",
+        schema=schema,
+        arg_types=arg_types,
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
+    "target, arg_types, schema, compiled",
+    [
+        ("t", (), None, "GRANT ALL ON PROCEDURE t() TO alice"),
+        ("user", (), "s", 'GRANT ALL ON PROCEDURE s."user"() TO alice'),
+        ("t", ("integer",), None, "GRANT ALL ON PROCEDURE t(IN integer) TO alice"),
+    ],
+)
+def test_compile_grant_procedure_target(target, arg_types, schema, compiled):
+    statement = grant(
+        ["ALL"],
+        PgObjectType.PROCEDURE,
         target,
         "alice",
         schema=schema,
@@ -252,9 +285,10 @@ def test_compile_grant_privs_invalid(privs):
         str(grant(privs, PgObjectType.TABLE, "t", "alice"))
 
 
-def test_compile_grant_function_privs_invalid():
+@pytest.mark.parametrize("type", [PgObjectType.FUNCTION, PgObjectType.PROCEDURE])
+def test_compile_grant_function_privs_invalid(type):
     with pytest.raises(ValueError) as exc_info:
-        str(grant(["ALL"], PgObjectType.FUNCTION, "fun1", "alice"))
+        str(grant(["ALL"], type, "fun1", "alice"))
     assert "use an empty sequence" in exc_info.value.args[0]
 
 
