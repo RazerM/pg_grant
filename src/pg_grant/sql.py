@@ -220,7 +220,7 @@ def grant(
     *,
     grant_option: bool = ...,
     schema: str | None = ...,
-    arg_types: ArgTypesInput | None = ...,
+    arg_types: None = ...,
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings
@@ -340,7 +340,7 @@ def revoke(
     *,
     grant_option: bool = ...,
     schema: str | None = ...,
-    arg_types: ArgTypesInput | None = ...,
+    arg_types: None = ...,
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings

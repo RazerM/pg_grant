@@ -74,7 +74,7 @@ class Privileges:
             target: str,
             *,
             schema: str | None = ...,
-            arg_types: ArgTypesInput | None = ...,
+            arg_types: None = ...,
             quote_subname: bool = ...,
         ) -> list[ExecutableType]: ...
 
@@ -180,7 +180,7 @@ class Privileges:
             target: str,
             *,
             schema: str | None = ...,
-            arg_types: ArgTypesInput | None = ...,
+            arg_types: None = ...,
             quote_subname: bool = ...,
         ) -> list[ExecutableType]: ...
 
