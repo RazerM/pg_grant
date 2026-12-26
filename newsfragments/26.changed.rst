@@ -1,0 +1,2 @@
+:func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke` now take the OID of a large object as an :class:`int`.
+Strings, which previously only worked as a :class:`~sqlalchemy.sql.expression.quoted_name` with ``quote=False``, now raise a :exc:`ValueError`.

@@ -2,7 +2,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table
+from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.sql import quoted_name
@@ -293,6 +293,18 @@ def test_compile_grant_other_target(type, target, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, compiled",
+    [
+        (16395, "GRANT ALL ON LARGE OBJECT 16395 TO alice"),
+        (text("16395"), "GRANT ALL ON LARGE OBJECT 16395 TO alice"),
+    ],
+)
+def test_compile_grant_large_object_target(target, compiled):
+    statement = grant(["ALL"], PgObjectType.LARGE_OBJECT, target, "alice")
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "type, target, schema, arg_types",
     [
         (PgObjectType.TABLE, simple_table, "s", None),
@@ -300,6 +312,8 @@ def test_compile_grant_other_target(type, target, compiled):
         ("blah", "t", "s", None),
         (PgObjectType.SEQUENCE, "t", "s", ()),
         (PgObjectType.SEQUENCE, "t", "s", ("integer",)),
+        (PgObjectType.LARGE_OBJECT, "16395", None, None),
+        (PgObjectType.LARGE_OBJECT, 16395, "s", None),
     ],
 )
 def test_compile_grant_invalid(type, target, schema, arg_types):

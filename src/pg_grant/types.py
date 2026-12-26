@@ -69,7 +69,6 @@ class Privileges:
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
-                PgObjectType.LARGE_OBJECT,
                 PgObjectType.PARAMETER,
             ],
             target: str,
@@ -97,6 +96,18 @@ class Privileges:
             self,
             type: Literal[PgObjectType.SEQUENCE],
             target: SequenceType,
+            *,
+            grant_option: bool = ...,
+            schema: None = ...,
+            arg_types: None = ...,
+            quote_subname: bool = ...,
+        ) -> list[ExecutableType]: ...
+
+        @overload
+        def as_grant_statements(
+            self,
+            type: Literal[PgObjectType.LARGE_OBJECT],
+            target: int,
             *,
             grant_option: bool = ...,
             schema: None = ...,
@@ -181,7 +192,6 @@ class Privileges:
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
-                PgObjectType.LARGE_OBJECT,
                 PgObjectType.PARAMETER,
             ],
             target: str,
@@ -209,6 +219,18 @@ class Privileges:
             self,
             type: Literal[PgObjectType.SEQUENCE],
             target: SequenceType,
+            *,
+            grant_option: bool = ...,
+            schema: None = ...,
+            arg_types: None = ...,
+            quote_subname: bool = ...,
+        ) -> list[ExecutableType]: ...
+
+        @overload
+        def as_revoke_statements(
+            self,
+            type: Literal[PgObjectType.LARGE_OBJECT],
+            target: int,
             *,
             grant_option: bool = ...,
             schema: None = ...,
