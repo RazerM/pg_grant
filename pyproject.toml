@@ -86,6 +86,9 @@ docstring-code-format = true
 
 [tool.ruff.lint]
 extend-select = ["RUF"]
+ignore = [
+    "PT031", # makes tests harder to read by moving code out of pytest.warns blocks
+]
 
 [tool.mypy]
 warn_unused_configs = true
