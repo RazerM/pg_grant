@@ -245,10 +245,23 @@ def test_compile_revoke_privs_invalid(privs):
             "table2",
             {"schema": "s"},
         ),
+        (
+            "alice",
+            ["SELECT"],
+            ["INSERT"],
+            PgObjectType.TABLE,
+            "table3",
+            {"grant_option": True},
+        ),
     ],
 )
 def test_privileges_as_revoke_statements(grantee, privs, privswgo, type_, target, kw):
-    defaults = {"arg_types": None, "quote_subname": True, "schema": None}
+    defaults = {
+        "arg_types": None,
+        "grant_option": False,
+        "quote_subname": True,
+        "schema": None,
+    }
     kw = {**defaults, **kw}
     priv = Privileges(grantee, "bob", privs, privswgo)
 
