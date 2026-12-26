@@ -1,2 +1,0 @@
-Function queries now return ``arg_types`` in the order the function declares them.
-Granting or revoking privileges with the previous order could affect a different function.

@@ -1,2 +1,0 @@
-Function queries now return ``arg_types`` as they are written in SQL, such as ``"any"`` instead of ``any``.
-:func:`~pg_grant.query.get_function_acl` expects the same, so a name that needs quotes in SQL must include them, except for ``any``.

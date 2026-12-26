@@ -1,1 +1,0 @@
-The ``MAINTAIN`` privilege, added in PostgreSQL 17.

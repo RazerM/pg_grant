@@ -1,2 +1,0 @@
-:func:`~pg_grant.query.get_all_function_acls` and :func:`~pg_grant.query.get_function_acl` no longer return procedures.
-Use :func:`~pg_grant.query.get_all_procedure_acls` and :func:`~pg_grant.query.get_procedure_acl` instead.

@@ -1,1 +1,0 @@
-The ``type_`` parameter for :meth:`~pg_grant.types.Privileges.as_grant_statements` and :meth:`~pg_grant.types.Privileges.as_revoke_statements` was renamed to ``type``.

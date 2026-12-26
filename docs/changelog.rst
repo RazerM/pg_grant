@@ -8,6 +8,63 @@ Change Log
 
 .. towncrier release notes start
 
+`0.5.0 <https://github.com/RazerM/pg_grant/releases/tag/v0.5.0>`_ - 2026-12-26
+------------------------------------------------------------------------------
+
+Added
+~~~~~
+
+- Type annotations for the whole package, including a ``py.typed`` file so that type checkers use them. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- :func:`~pg_grant.query.get_all_parameter_acls` and :func:`~pg_grant.query.get_parameter_acl` to get parameter ACLs. (`#14 <https://github.com/RazerM/pg_grant/issues/14>`_)
+- ``PgObjectType.PARAMETER`` to parse, grant and revoke privileges on configuration parameters. (`#14 <https://github.com/RazerM/pg_grant/issues/14>`_)
+- ``PgObjectType.DOMAIN`` to parse, grant and revoke privileges on domains. (`#14 <https://github.com/RazerM/pg_grant/issues/14>`_)
+- The ``MAINTAIN`` privilege, added in PostgreSQL 17. (`#16 <https://github.com/RazerM/pg_grant/issues/16>`_)
+- :func:`~pg_grant.query.get_all_procedure_acls` and :func:`~pg_grant.query.get_procedure_acl` to get procedure ACLs. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- ``PgObjectType.PROCEDURE`` to parse, grant and revoke privileges on procedures. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+
+
+Changed
+~~~~~~~
+
+- Query functions now return ``acl`` and ``arg_types`` as tuples instead of lists. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- The ``type_`` parameter for :meth:`~pg_grant.types.Privileges.as_grant_statements` and :meth:`~pg_grant.types.Privileges.as_revoke_statements` was renamed to ``type``. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- Installing ``pg-grant[sqlalchemy]`` no longer installs psycopg2.
+  Make sure you depend on a driver, for example with ``sqlalchemy[postgresql]``. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- SQLAlchemy 2.0 or later is required. SQLAlchemy 1.4 is no longer supported. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- The ``grant_option``, ``schema``, ``arg_types`` and ``quote_subname`` arguments for :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke` are now keyword-only. (`#12 <https://github.com/RazerM/pg_grant/issues/12>`_)
+- The arguments for :class:`~pg_grant.types.RelationInfo`, :class:`~pg_grant.types.SchemaRelationInfo`, :class:`~pg_grant.types.FunctionInfo` and :class:`~pg_grant.types.ColumnInfo` are now keyword-only. (`#14 <https://github.com/RazerM/pg_grant/issues/14>`_)
+- Python 3.11 or later is required. (`#16 <https://github.com/RazerM/pg_grant/issues/16>`_)
+- :func:`~pg_grant.parse.parse_acl` and :func:`~pg_grant.parse.parse_acl_item` only reduce table privileges to ``ALL`` if they include ``MAINTAIN``.
+  For PostgreSQL 16 and earlier, they return each privilege instead. (`#16 <https://github.com/RazerM/pg_grant/issues/16>`_)
+- :func:`~pg_grant.query.get_function_acl` now raises :exc:`~pg_grant.exc.NoSuchObjectError` if an argument type doesn't exist.
+  If the name of the type isn't valid in SQL, it causes a database error instead. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- Function queries now return ``arg_types`` as they are written in SQL, such as ``"any"`` instead of ``any``.
+  :func:`~pg_grant.query.get_function_acl` expects the same, so a name that needs quotes in SQL must include them, except for ``any``. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- :func:`~pg_grant.query.get_all_function_acls` and :func:`~pg_grant.query.get_function_acl` no longer return procedures.
+  Use :func:`~pg_grant.query.get_all_procedure_acls` and :func:`~pg_grant.query.get_procedure_acl` instead. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- Privileges that all roles have now have ``"public"`` as their ``grantee`` instead of ``"PUBLIC"``, which PostgreSQL allows as the name of a role.
+  Pass ``"public"`` to :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke` for all roles too. (`#22 <https://github.com/RazerM/pg_grant/issues/22>`_)
+
+
+Removed
+~~~~~~~
+
+- ``__version__``, ``__description__``, ``__license__``, ``__author__`` and ``__email__`` from ``pg_grant``.
+  Use :mod:`importlib.metadata` instead. (`#10 <https://github.com/RazerM/pg_grant/issues/10>`_)
+
+
+Fixed
+~~~~~
+
+- :func:`~pg_grant.query.get_all_function_acls` no longer fails if a function has an argument type that has a mixed-case name or isn't in the search path. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- :func:`~pg_grant.query.get_all_function_acls` and :func:`~pg_grant.query.get_function_acl` now work in read-only transactions, and for roles that can't create temporary objects. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- Statements built with the ``arg_types`` that function queries return now work for every type, such as ``double precision`` and ``integer[]``. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- Function queries now return ``arg_types`` in the order the function declares them.
+  Granting or revoking privileges with the previous order could affect a different function. (`#21 <https://github.com/RazerM/pg_grant/issues/21>`_)
+- Privileges for a role named ``Public`` or ``PUBLIC`` are no longer granted to or revoked from all roles. (`#22 <https://github.com/RazerM/pg_grant/issues/22>`_)
+- :meth:`~pg_grant.types.Privileges.as_grant_statements` no longer fails with ``grant_option=True`` if some of the privileges already have the grant option. (`#23 <https://github.com/RazerM/pg_grant/issues/23>`_)
+
+
 0.4.0_
 ------
 
