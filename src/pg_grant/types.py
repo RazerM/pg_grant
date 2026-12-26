@@ -321,7 +321,14 @@ class FunctionInfo(SchemaRelationInfo):
     """Holds object information and privileges as queried using the
     :mod:`.query` submodule."""
 
-    #: Data types of the function arguments.
+    #: Data types of the arguments, except for ``OUT`` arguments, written as they
+    #: would be in SQL. Types that aren't in the search path of the connection
+    #: include their schema.
+    #:
+    #: These can be passed to :func:`~.sql.grant` and :func:`~.sql.revoke`, which
+    #: don't quote them again because they are
+    #: :class:`~sqlalchemy.sql.expression.quoted_name` objects. Converting them to
+    #: plain strings, e.g. by storing them as JSON, loses that information.
     arg_types: tuple[str, ...] = field(converter=tuple)
 
 

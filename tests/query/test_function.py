@@ -2,11 +2,10 @@ from contextlib import suppress
 from unittest.mock import Mock
 
 import pytest
-from sqlalchemy import func
+from sqlalchemy import text
 
 from pg_grant import NoSuchObjectError
 from pg_grant.query import (
-    _make_canonical_type_function,
     get_all_function_acls,
     get_function_acl,
 )
@@ -21,10 +20,11 @@ expected_acls = {
         # The overloads only differ by the order of their arguments.
         ("fun4", ("text", "integer")): ("alice=X/alice",),
         ("fun4", ("integer", "text")): None,
+        ("fun5", ('schema1."Mixed%"', "double precision[]", '"char"')): (
+            "alice=X/alice",
+        ),
     },
 }
-
-canonical_type = func.pg_temp.pg_grant_canonical_type
 
 
 @pytest.mark.parametrize("signature, acls", expected_acls["public"].items())
@@ -43,18 +43,37 @@ def test_get_function_acl_canonical_type(connection):
 
 
 @pytest.mark.parametrize(
-    "type_name, canonical_name",
+    "name, type_name, canonical_name",
     [
-        ("any", "any"),
-        ("anyarray", "anyarray"),
-        ("int4", "integer"),
-        ("float", "double precision"),
-        ("timestamptz", "timestamp with time zone"),
+        ("count", "any", '"any"'),
+        ("count", '"any"', '"any"'),
+        ("array_ndims", "anyarray", "anyarray"),
+        ("dsqrt", "float", "double precision"),
+        ("isfinite", "timestamptz", "timestamp with time zone"),
     ],
 )
-def test_canonical_type_function(connection, type_name, canonical_name):
-    _make_canonical_type_function(connection)
-    assert connection.scalar(canonical_type(type_name)) == canonical_name
+def test_canonical_type(connection, name, type_name, canonical_name):
+    function = get_function_acl(connection, name, (type_name,), "pg_catalog")
+    assert function.arg_types == (canonical_name,)
+
+
+def test_read_only_transaction(connection):
+    connection.execution_options(postgresql_readonly=True)
+    assert get_all_function_acls(connection)
+    assert get_function_acl(connection, "fun1", ("integer",))
+
+
+def test_array_agg_in_search_path(connection):
+    """PostgreSQL prefers an ``array_agg(text)`` in any schema in the search path
+    to its own, which is polymorphic."""
+    connection.execute(
+        text(
+            "CREATE AGGREGATE array_agg(text)"
+            " (SFUNC = array_append, STYPE = text[], INITCOND = '{spam}')"
+        )
+    )
+    function = get_function_acl(connection, "fun1", ("integer",))
+    assert function.arg_types == ("integer",)
 
 
 @pytest.mark.parametrize(
@@ -133,6 +152,13 @@ def test_valid_arg_types_parameter(connection, arg_types):
         get_function_acl(connection, "fun1", arg_types)
 
 
-def test_no_such_object(connection):
+@pytest.mark.parametrize(
+    "function_name, arg_types",
+    [
+        ("fun3", []),
+        ("fun1", ["type1"]),
+    ],
+)
+def test_no_such_object(connection, function_name, arg_types):
     with pytest.raises(NoSuchObjectError):
-        get_function_acl(connection, "fun3", [])
+        get_function_acl(connection, function_name, arg_types)

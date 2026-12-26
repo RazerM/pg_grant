@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_function_acls` and :func:`~pg_grant.query.get_function_acl` now work in read-only transactions, and for roles that can't create temporary objects.

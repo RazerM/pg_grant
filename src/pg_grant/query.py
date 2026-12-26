@@ -11,12 +11,13 @@ from sqlalchemy import (
     cast,
     column,
     func,
+    null,
     select,
     table,
-    text,
 )
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import quoted_name
 
 from ._typing_sqlalchemy import ArgTypesInput
 from .exc import NoSuchObjectError
@@ -54,10 +55,11 @@ __all__ = (
 pg_table_is_visible = func.pg_catalog.pg_table_is_visible
 pg_function_is_visible = func.pg_catalog.pg_function_is_visible
 pg_type_is_visible = func.pg_catalog.pg_type_is_visible
-array_agg = func.array_agg
-unnest = func.unnest
+array_agg = func.pg_catalog.array_agg
+unnest = func.pg_catalog.unnest
 coalesce = func.coalesce
-canonical_type = func.pg_temp.pg_grant_canonical_type
+format_type = func.pg_catalog.format_type
+to_regtype = func.pg_catalog.to_regtype
 
 TP = TypeVar("TP", bound=tuple[Any, ...])
 Connectable: TypeAlias = Connection | Session
@@ -204,18 +206,14 @@ _upat = (
     .table_valued("type_oid", with_ordinality="position")
     .render_derived(name="upat")
 )
-_pg_proc_argtypes = (
-    select(
-        coalesce(
-            array_agg(
-                aggregate_order_by(canonical_type(pg_type.c.typname), _upat.c.position)
-            ),
-            cast([], ARRAY(Text)),
-        )
+_pg_proc_argtypes = select(
+    coalesce(
+        array_agg(
+            aggregate_order_by(format_type(_upat.c.type_oid, null()), _upat.c.position)
+        ),
+        cast([], ARRAY(Text)),
     )
-    .join(_upat, _upat.c.type_oid == pg_type.c.oid)
-    .scalar_subquery()
-)
+).scalar_subquery()
 
 _pg_proc_stmt = (
     select(
@@ -332,14 +330,20 @@ def _filter_pg_proc_stmt(
 
         arg_types_sub: Any
         if arg_types:
+            # to_regtype parses the name like it would be in a statement, where
+            # "any" is a reserved word that must be quoted.
+            names = ['"any"' if name == "any" else name for name in arg_types]
             typs = (
-                unnest(cast(arg_types, ARRAY(Text)))
+                unnest(cast(names, ARRAY(Text)))
                 .table_valued("name", with_ordinality="position")
                 .render_derived(name="typs")
             )
             arg_types_sub = select(
                 array_agg(
-                    aggregate_order_by(canonical_type(typs.c.name), typs.c.position)
+                    aggregate_order_by(
+                        format_type(to_regtype(typs.c.name), null()),
+                        typs.c.position,
+                    )
                 )
             ).scalar_subquery()
         else:
@@ -499,31 +503,11 @@ def get_sequence_acl(
     return SchemaRelationInfo(**t.cast("Mapping[str, Any]", row))
 
 
-def _make_canonical_type_function(conn: Connectable) -> None:
-    """Create function which canonicalizes a type name, returning the input
-    when casting to REGTYPE fails.
-
-    E.g. casting the 'any' type fails. Normal examples include 'int4' -> 'integer'
-    """
-    # pg_temp is per-connection
-    stmt = text(
-        """
-        CREATE OR REPLACE FUNCTION pg_temp.pg_grant_canonical_type(typname text)
-        RETURNS text AS $$
-        BEGIN
-          BEGIN
-            typname := typname::regtype::text;
-          EXCEPTION WHEN syntax_error THEN
-          END;
-          RETURN typname;
-        END;
-        $$
-        LANGUAGE plpgsql
-        STABLE
-        RETURNS NULL ON NULL INPUT;
-    """
-    )
-    conn.execute(stmt)
+def _function_info(row: Mapping[str, Any]) -> FunctionInfo:
+    # format_type has already quoted these names where necessary. Quoting a name
+    # like "double precision" again would make it refer to a different type.
+    arg_types = [quoted_name(name, quote=False) for name in row["arg_types"]]
+    return FunctionInfo(**{**row, "arg_types": arg_types})
 
 
 def get_all_function_acls(
@@ -534,10 +518,9 @@ def get_all_function_acls(
     Returns:
         List of :class:`~.types.FunctionInfo` objects.
     """
-    _make_canonical_type_function(conn)
     stmt = _filter_pg_proc_stmt(schema=schema)
     return [
-        FunctionInfo(**t.cast("Mapping[str, Any]", row))
+        _function_info(t.cast("Mapping[str, Any]", row))
         for row in conn.execute(stmt).mappings()
     ]
 
@@ -550,14 +533,12 @@ def get_function_acl(
 ) -> FunctionInfo:
     """If `schema` is not given, the function must be visible in the search path.
 
+    Write `arg_types` as they would be in SQL, including any quotes, e.g.
+    ``('double precision', 'schema1."Type1"')``. Leave out ``OUT`` arguments.
+
     Returns:
          :class:`~.types.FunctionInfo`
     """
-    # We could ask the user to register an event on their connection pool which
-    # creates this function on checkout, but that isn't a nice API for the
-    # common case.
-    _make_canonical_type_function(conn)
-
     if (function_name is None) != (arg_types is None):
         raise TypeError("function_name and arg_types must both be specified")
 
@@ -568,7 +549,7 @@ def get_function_acl(
     row = conn.execute(stmt).mappings().one_or_none()
     if row is None:
         raise NoSuchObjectError(function_name)
-    return FunctionInfo(**t.cast("Mapping[str, Any]", row))
+    return _function_info(t.cast("Mapping[str, Any]", row))
 
 
 def get_all_language_acls(conn: Connectable) -> list[RelationInfo]:

@@ -56,6 +56,17 @@ CREATE SCHEMA schema1;
 
 CREATE SEQUENCE schema1.seq3;
 
+CREATE TYPE schema1."Mixed%" AS ENUM ('spam', 'eggs');
+
+CREATE OR REPLACE FUNCTION fun5(schema1."Mixed%", double precision[], "char")
+RETURNS integer
+AS 'SELECT 42;'
+LANGUAGE SQL
+IMMUTABLE;
+
+REVOKE EXECUTE ON FUNCTION fun5(schema1."Mixed%", double precision[], "char")
+FROM PUBLIC;
+
 REVOKE USAGE ON LANGUAGE plpgsql FROM PUBLIC;
 GRANT USAGE ON LANGUAGE plpgsql TO alice;
 

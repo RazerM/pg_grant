@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_function_acls` no longer fails if a function has an argument type that has a mixed-case name or isn't in the search path.

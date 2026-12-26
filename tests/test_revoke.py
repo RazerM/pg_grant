@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.sql import quoted_name
 
 from pg_grant import PgObjectType, Privileges
 from pg_grant.sql import revoke
@@ -137,6 +138,18 @@ def test_compile_revoke_type_target(target, schema, compiled):
             ("text", "integer"),
             None,
             'REVOKE ALL ON FUNCTION "user"(text, integer) FROM alice',
+        ),
+        (
+            "t",
+            ("double precision", quoted_name("double precision", quote=False)),
+            None,
+            'REVOKE ALL ON FUNCTION t("double precision", double precision) FROM alice',
+        ),
+        (
+            "t",
+            ("a%", quoted_name('"a%"', quote=False)),
+            None,
+            'REVOKE ALL ON FUNCTION t("a%%", "a%%") FROM alice',
         ),
     ],
 )

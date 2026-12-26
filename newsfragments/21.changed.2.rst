@@ -1,0 +1,2 @@
+:func:`~pg_grant.query.get_function_acl` now raises :exc:`~pg_grant.exc.NoSuchObjectError` if an argument type doesn't exist.
+If the name of the type isn't valid in SQL, it causes a database error instead.

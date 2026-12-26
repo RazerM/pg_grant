@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.sql import quoted_name
 
 from pg_grant import PgObjectType, Privileges
 from pg_grant.sql import grant
@@ -189,6 +190,18 @@ def test_compile_grant_type_target(target, schema, compiled):
             ("text", "integer"),
             None,
             'GRANT ALL ON FUNCTION "user"(text, integer) TO alice',
+        ),
+        (
+            "t",
+            ("double precision", quoted_name("double precision", quote=False)),
+            None,
+            'GRANT ALL ON FUNCTION t("double precision", double precision) TO alice',
+        ),
+        (
+            "t",
+            ("a%", quoted_name('"a%"', quote=False)),
+            None,
+            'GRANT ALL ON FUNCTION t("a%%", "a%%") TO alice',
         ),
     ],
 )

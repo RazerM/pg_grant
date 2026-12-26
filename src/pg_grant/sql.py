@@ -20,6 +20,14 @@ _re_valid_priv = re.compile(
 )
 
 
+def _format_arg_type(compiler: SQLCompiler, arg_type: str) -> str:
+    if getattr(arg_type, "quote", None) is False:
+        # SQLAlchemy only escapes percent signs for the driver in names that it
+        # quotes itself.
+        return compiler.post_process_text(arg_type)  # type: ignore[no-any-return, no-untyped-call]
+    return compiler.preparer.quote(arg_type)
+
+
 def _as_table(element: Any) -> FromClause:
     """Allow a Table or ORM model to be used as a table name."""
     insp = inspect(element, raiseerr=False)
@@ -150,7 +158,9 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
                     "Must use an empty sequence if function has no arguments, not None."
                 )
 
-            str_arg_types = ", ".join([preparer.quote(t) for t in arg_types])
+            str_arg_types = ", ".join(
+                [_format_arg_type(compiler, t) for t in arg_types]
+            )
             target = f"{str_target}({str_arg_types})"
     elif isinstance(priv_type, PgObjectType):
         if str_target is None:
@@ -276,6 +286,9 @@ def grant(
         schema: Optional schema, if `target` is a string.
         arg_types: Sequence of argument types for granting privileges on
                    functions. E.g. ``('int4', 'int4')`` or ``()``.
+                   Names are quoted if necessary, except for
+                   :class:`~sqlalchemy.sql.expression.quoted_name` objects with
+                   ``quote=False``, which the :mod:`.query` submodule returns.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid
@@ -391,6 +404,9 @@ def revoke(
         schema: Optional schema, if `target` is a string.
         arg_types: Sequence of argument types for revoking privileges on
                    functions. E.g. ``('int4', 'int4')`` or ``()``.
+                   Names are quoted if necessary, except for
+                   :class:`~sqlalchemy.sql.expression.quoted_name` objects with
+                   ``quote=False``, which the :mod:`.query` submodule returns.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid
