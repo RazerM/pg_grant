@@ -143,14 +143,15 @@ def test_compile_grant_table_column_format(priv, compiled):
 
 
 @pytest.mark.parametrize(
-    "target, schema, compiled",
+    "priv, target, schema, compiled",
     [
-        ("t", None, 'GRANT ALL ("user") ON TABLE t TO alice'),
+        ('ALL ("user")', "t", None, 'GRANT ALL ("user") ON TABLE t TO alice'),
+        ('ALL ("a%")', "t", None, 'GRANT ALL ("a%%") ON TABLE t TO alice'),
     ],
 )
-def test_compile_grant_table_column_quoted_already(target, schema, compiled):
+def test_compile_grant_table_column_quoted_already(priv, target, schema, compiled):
     statement = grant(
-        ['ALL ("user")'],
+        [priv],
         PgObjectType.TABLE,
         target,
         "alice",

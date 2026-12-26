@@ -1,0 +1,1 @@
+Privileges on a column whose name contains a percent sign now work with ``quote_subname=False``.

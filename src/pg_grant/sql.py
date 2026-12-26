@@ -117,6 +117,10 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
         if subname is not None:
             if element._quote_subname:
                 subname = preparer.quote(subname)
+            else:
+                # The name is raw SQL, where SQLAlchemy doesn't escape percent
+                # signs for the driver.
+                subname = compiler.post_process_text(subname)  # type: ignore[no-untyped-call]
 
             privs.append(f"{match.group(1)} ({subname})")
         else:
