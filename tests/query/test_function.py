@@ -18,6 +18,9 @@ expected_acls = {
         # alice is owner, execute was revoked from public
         ("fun1", ("text",)): ("alice=X/alice",),
         ("fun2", ()): None,
+        # The overloads only differ by the order of their arguments.
+        ("fun4", ("text", "integer")): ("alice=X/alice",),
+        ("fun4", ("integer", "text")): None,
     },
 }
 

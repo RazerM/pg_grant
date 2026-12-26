@@ -15,6 +15,7 @@ from sqlalchemy import (
     table,
     text,
 )
+from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import Session
 
 from ._typing_sqlalchemy import ArgTypesInput
@@ -198,12 +199,21 @@ _pg_attribute_stmt = (
     )
 )
 
-_upat = unnest(pg_proc.c.proargtypes).alias("upat")
+_upat = (
+    unnest(pg_proc.c.proargtypes)
+    .table_valued("type_oid", with_ordinality="position")
+    .render_derived(name="upat")
+)
 _pg_proc_argtypes = (
     select(
-        coalesce(array_agg(canonical_type(pg_type.c.typname)), cast([], ARRAY(Text)))
+        coalesce(
+            array_agg(
+                aggregate_order_by(canonical_type(pg_type.c.typname), _upat.c.position)
+            ),
+            cast([], ARRAY(Text)),
+        )
     )
-    .join(_upat, _upat.column == pg_type.c.oid)
+    .join(_upat, _upat.c.type_oid == pg_type.c.oid)
     .scalar_subquery()
 )
 
@@ -322,12 +332,16 @@ def _filter_pg_proc_stmt(
 
         arg_types_sub: Any
         if arg_types:
-            typs = func.unnest(cast(arg_types, ARRAY(Text))).alias("typs")
-            arg_types_sub = (
-                select(array_agg(canonical_type(typs.column)))
-                .select_from(typs)
-                .scalar_subquery()
+            typs = (
+                unnest(cast(arg_types, ARRAY(Text)))
+                .table_valued("name", with_ordinality="position")
+                .render_derived(name="typs")
             )
+            arg_types_sub = select(
+                array_agg(
+                    aggregate_order_by(canonical_type(typs.c.name), typs.c.position)
+                )
+            ).scalar_subquery()
         else:
             arg_types_sub = cast([], ARRAY(Text))
 
