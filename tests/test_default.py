@@ -29,6 +29,6 @@ def test_default_privileges(type, public_priv):
     expected = [owner_priv]
 
     if public_priv:
-        expected.append(Privileges(grantee="PUBLIC", grantor=owner, privs=public_priv))
+        expected.append(Privileges(grantee="public", grantor=owner, privs=public_priv))
 
     assert get_default_privileges(type, owner) == expected

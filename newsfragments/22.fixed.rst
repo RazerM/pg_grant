@@ -1,0 +1,1 @@
+Privileges for a role named ``Public`` or ``PUBLIC`` are no longer granted to or revoked from all roles.

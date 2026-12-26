@@ -45,6 +45,7 @@ class Privileges:
     .. seealso:: :func:`~.parse.parse_acl_item`
     """
 
+    #: Name of the role that has the privileges, or ``'public'`` for all roles.
     grantee: str
     grantor: str
     privs: list[str] = Factory(list)

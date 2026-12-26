@@ -162,10 +162,7 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
 
     is_grant = element.keyword == "GRANT"
 
-    grantee = element._grantee
-
-    if grantee.upper() != "PUBLIC":
-        grantee = compiler.preparer.quote(grantee)
+    grantee = preparer.quote(element._grantee)
 
     return "{}{} {} ON {} {} {} {}{}".format(
         element.keyword,
@@ -270,7 +267,7 @@ def grant(
         type: PostgreSQL object type.
         target: Object name, or appropriate SQLAlchemy object (e.g.
                 :class:`~sqlalchemy.schema.Table` or a declarative class).
-        grantee: Role to receive privileges.
+        grantee: Role to receive privileges, or ``'public'`` for all roles.
         grant_option: Whether the recipient may in turn grant these privileges
                       to others.
         schema: Optional schema, if `target` is a string.
@@ -386,7 +383,7 @@ def revoke(
         type: PostgreSQL object type.
         target: Object name, or appropriate SQLAlchemy object (e.g.
                 :class:`~sqlalchemy.schema.Table` or a declarative class).
-        grantee: Role to lose privileges.
+        grantee: Role to lose privileges, or ``'public'`` for all roles.
         grant_option: Whether to revoke the grant option for these privileges.
         schema: Optional schema, if `target` is a string.
         arg_types: Sequence of argument types for revoking privileges on

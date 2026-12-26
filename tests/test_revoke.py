@@ -41,7 +41,7 @@ class ModelB(Base):
     "privs, grantee, compiled",
     [
         (["ALL"], "alice", "REVOKE ALL ON TABLE mytable FROM alice"),
-        (["ALL"], "PUBLIC", "REVOKE ALL ON TABLE mytable FROM PUBLIC"),
+        (["ALL"], "PUBLIC", 'REVOKE ALL ON TABLE mytable FROM "PUBLIC"'),
         (["ALL"], "public", "REVOKE ALL ON TABLE mytable FROM public"),
         (["ALL"], "grant", 'REVOKE ALL ON TABLE mytable FROM "grant"'),
         (["SELECT"], "alice", "REVOKE SELECT ON TABLE mytable FROM alice"),
