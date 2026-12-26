@@ -25,7 +25,7 @@ def _as_table(element: Any) -> FromClause:
     insp = inspect(element, raiseerr=False)
 
     try:
-        return cast(FromClause, insp.selectable)
+        return cast("FromClause", insp.selectable)
     except AttributeError:
         raise ValueError("Expected table element.")
 
