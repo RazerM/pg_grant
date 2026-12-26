@@ -46,6 +46,7 @@ html_static_path = []
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "psycopg": ("https://www.psycopg.org/psycopg3/docs", None),
+    "sqlalchemy": ("https://docs.sqlalchemy.org/en/latest", None),
 }
 
 autodoc_member_order = "bysource"
