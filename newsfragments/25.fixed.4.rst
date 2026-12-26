@@ -1,0 +1,1 @@
+Models that use joined-table inheritance now work as the target of :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke`.

@@ -3,6 +3,7 @@ from typing import Any, ClassVar, Literal, TypeAlias, cast, overload
 
 from sqlalchemy import FromClause, Sequence, inspect
 from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.orm import Mapper
 from sqlalchemy.sql.compiler import SQLCompiler
 from sqlalchemy.sql.expression import ClauseElement, Executable
 
@@ -35,6 +36,11 @@ def _format_arg_type(compiler: SQLCompiler, arg_type: str) -> str:
 def _as_table(element: Any) -> FromClause:
     """Allow a Table or ORM model to be used as a table name."""
     insp = inspect(element, raiseerr=False)
+
+    if isinstance(insp, Mapper):
+        # The selectable of a model that uses joined-table inheritance is a join
+        # that includes the tables of its parents.
+        return insp.local_table
 
     try:
         return cast("FromClause", insp.selectable)
