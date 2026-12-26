@@ -48,6 +48,11 @@ class ModelB(Base):
         (["SELECT"], "alice", "REVOKE SELECT ON TABLE mytable FROM alice"),
         (["MAINTAIN"], "alice", "REVOKE MAINTAIN ON TABLE mytable FROM alice"),
         (
+            ["ALL PRIVILEGES"],
+            "alice",
+            "REVOKE ALL PRIVILEGES ON TABLE mytable FROM alice",
+        ),
+        (
             ["SELECT", "INSERT"],
             "alice",
             "REVOKE SELECT, INSERT ON TABLE mytable FROM alice",
@@ -226,6 +231,9 @@ def test_compile_revoke_invalid(type, target, schema, arg_types):
     [
         ["BLAH", "SELECT"],
         ["BLAH"],
+        ["SELECTED"],
+        ["SELECT, INSERT"],
+        ["SELECT (id"],
     ],
 )
 def test_compile_revoke_privs_invalid(privs):

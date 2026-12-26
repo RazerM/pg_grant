@@ -47,6 +47,7 @@ class ModelB(Base):
         (["ALL"], "grant", 'GRANT ALL ON TABLE mytable TO "grant"'),
         (["SELECT"], "alice", "GRANT SELECT ON TABLE mytable TO alice"),
         (["MAINTAIN"], "alice", "GRANT MAINTAIN ON TABLE mytable TO alice"),
+        (["ALL PRIVILEGES"], "alice", "GRANT ALL PRIVILEGES ON TABLE mytable TO alice"),
         (
             ["SELECT", "INSERT"],
             "alice",
@@ -125,6 +126,19 @@ def test_compile_grant_table_column_quote(target, schema, compiled):
     statement = grant(
         ["ALL (user)"], PgObjectType.TABLE, target, "alice", schema=schema
     )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
+    "priv, compiled",
+    [
+        ("SELECT(id)", "GRANT SELECT (id) ON TABLE t TO alice"),
+        ("SELECT (a\nb)", 'GRANT SELECT ("a\nb") ON TABLE t TO alice'),
+        ("SELECT (a)b)", 'GRANT SELECT ("a)b") ON TABLE t TO alice'),
+    ],
+)
+def test_compile_grant_table_column_format(priv, compiled):
+    statement = grant([priv], PgObjectType.TABLE, "t", "alice")
     assert str(statement.compile(dialect=postgresql.dialect())) == compiled
 
 
@@ -278,6 +292,9 @@ def test_compile_grant_invalid(type, target, schema, arg_types):
     [
         ["BLAH", "SELECT"],
         ["BLAH"],
+        ["SELECTED"],
+        ["SELECT, INSERT"],
+        ["SELECT (id"],
     ],
 )
 def test_compile_grant_privs_invalid(privs):

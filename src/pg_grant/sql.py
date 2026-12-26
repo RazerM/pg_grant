@@ -16,7 +16,9 @@ __all__ = (
 
 _re_valid_priv = re.compile(
     r"(SELECT|UPDATE|INSERT|DELETE|TRUNCATE|REFERENCES|TRIGGER|MAINTAIN"
-    r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL)(?:\s+\((.*)\))?"
+    r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL(?: PRIVILEGES)?)"
+    r"(?:\s*\((.*)\))?",
+    re.DOTALL,
 )
 
 _types_with_arguments = frozenset({PgObjectType.FUNCTION, PgObjectType.PROCEDURE})
@@ -106,7 +108,7 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
     privs = []
 
     for priv in element._privileges:
-        match = _re_valid_priv.match(priv)
+        match = _re_valid_priv.fullmatch(priv)
         if match is None:
             raise ValueError(f"Privilege not valid: {priv}")
 
