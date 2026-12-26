@@ -166,6 +166,26 @@ def test_compile_revoke_function_target(target, arg_types, schema, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, arg_types, schema, compiled",
+    [
+        ("t", (), None, "REVOKE ALL ON PROCEDURE t() FROM alice"),
+        ("user", (), "s", 'REVOKE ALL ON PROCEDURE s."user"() FROM alice'),
+        ("t", ("integer",), None, "REVOKE ALL ON PROCEDURE t(IN integer) FROM alice"),
+    ],
+)
+def test_compile_revoke_procedure_target(target, arg_types, schema, compiled):
+    statement = revoke(
+        ["ALL"],
+        PgObjectType.PROCEDURE,
+        target,
+        "alice",
+        schema=schema,
+        arg_types=arg_types,
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "type, target, compiled",
     [
         (PgObjectType.LANGUAGE, "t", "REVOKE ALL ON LANGUAGE t FROM alice"),

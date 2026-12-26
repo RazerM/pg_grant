@@ -9,6 +9,7 @@ from pg_grant import PgObjectType, Privileges, get_default_privileges
         (PgObjectType.TABLE, None),
         (PgObjectType.SEQUENCE, None),
         (PgObjectType.FUNCTION, ["EXECUTE"]),
+        (PgObjectType.PROCEDURE, ["EXECUTE"]),
         (PgObjectType.LANGUAGE, ["USAGE"]),
         (PgObjectType.SCHEMA, None),
         (PgObjectType.DATABASE, ["CONNECT", "TEMPORARY"]),

@@ -25,6 +25,7 @@ class PgObjectType(Enum):
     TABLE = "TABLE"
     SEQUENCE = "SEQUENCE"
     FUNCTION = "FUNCTION"
+    PROCEDURE = "PROCEDURE"
     LANGUAGE = "LANGUAGE"
     SCHEMA = "SCHEMA"
     DATABASE = "DATABASE"
@@ -100,7 +101,7 @@ class Privileges:
         @overload
         def as_grant_statements(
             self,
-            type: Literal[PgObjectType.FUNCTION],
+            type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
             target: str,
             *,
             schema: str | None = ...,
@@ -204,7 +205,7 @@ class Privileges:
         @overload
         def as_revoke_statements(
             self,
-            type: Literal[PgObjectType.FUNCTION],
+            type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
             target: str,
             *,
             schema: str | None = ...,

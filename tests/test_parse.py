@@ -545,6 +545,12 @@ def test_parse_function(acl, grantee, grantor, privs, privswgo):
     assert parsed == Privileges(grantee, grantor, privs, privswgo)
 
 
+@pytest.mark.parametrize("acl, grantee, grantor, privs, privswgo", parse_function_data)
+def test_parse_procedure(acl, grantee, grantor, privs, privswgo):
+    parsed = parse_acl_item(acl, PgObjectType.PROCEDURE)
+    assert parsed == Privileges(grantee, grantor, privs, privswgo)
+
+
 @pytest.mark.parametrize("acl, grantee, grantor, privs, privswgo", parse_language_data)
 def test_parse_language(acl, grantee, grantor, privs, privswgo):
     parsed = parse_acl_item(acl, PgObjectType.LANGUAGE)

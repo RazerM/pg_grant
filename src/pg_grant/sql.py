@@ -19,6 +19,8 @@ _re_valid_priv = re.compile(
     r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL)(?:\s+\((.*)\))?"
 )
 
+_types_with_arguments = frozenset({PgObjectType.FUNCTION, PgObjectType.PROCEDURE})
+
 
 def _format_arg_type(compiler: SQLCompiler, arg_type: str) -> str:
     if getattr(arg_type, "quote", None) is False:
@@ -131,8 +133,10 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
         if schema is not None:
             raise ValueError("schema argument not supported unless target is a string.")
 
-    if priv_type is not PgObjectType.FUNCTION and arg_types is not None:
-        raise ValueError("arg_types argument not supported unless type is FUNCTION.")
+    if arg_types is not None and priv_type not in _types_with_arguments:
+        raise ValueError(
+            "arg_types argument not supported unless type is FUNCTION or PROCEDURE."
+        )
 
     if priv_type is PgObjectType.TABLE:
         if str_target is not None:
@@ -149,17 +153,21 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
             target = compiler.process(target)  # type: ignore[arg-type]
         else:
             target = str_target
-    elif priv_type is PgObjectType.FUNCTION:
+    elif priv_type in _types_with_arguments:
         if str_target is None:
             target = compiler.process(target)  # type: ignore[arg-type]
         else:
             if arg_types is None:
                 raise ValueError(
-                    "Must use an empty sequence if function has no arguments, not None."
+                    f"Must use an empty sequence if {priv_type.value.lower()} has no"
+                    " arguments, not None."
                 )
 
+            # Without IN, PostgreSQL also looks for procedures whose IN and OUT
+            # arguments match, so the statement can be ambiguous.
+            mode = "IN " if priv_type is PgObjectType.PROCEDURE else ""
             str_arg_types = ", ".join(
-                [_format_arg_type(compiler, t) for t in arg_types]
+                [mode + _format_arg_type(compiler, t) for t in arg_types]
             )
             target = f"{str_target}({str_arg_types})"
     elif isinstance(priv_type, PgObjectType):
@@ -216,7 +224,7 @@ def grant(
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings
-    except functions (see arg_types).
+    except functions and procedures (see arg_types).
     """
 
 
@@ -251,7 +259,7 @@ def grant(
 @overload
 def grant(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.FUNCTION],
+    type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
     target: str,
     grantee: str,
     *,
@@ -285,7 +293,8 @@ def grant(
                       to others.
         schema: Optional schema, if `target` is a string.
         arg_types: Sequence of argument types for granting privileges on
-                   functions. E.g. ``('int4', 'int4')`` or ``()``.
+                   functions and procedures. E.g. ``('int4', 'int4')`` or ``()``.
+                   Leave out ``OUT`` arguments.
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.
@@ -335,7 +344,7 @@ def revoke(
     quote_subname: bool = ...,
 ) -> Executable:
     """This overload handles all cases where target and schema are strings
-    except functions (see arg_types).
+    except functions and procedures (see arg_types).
     """
 
 
@@ -370,7 +379,7 @@ def revoke(
 @overload
 def revoke(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.FUNCTION],
+    type: Literal[PgObjectType.FUNCTION, PgObjectType.PROCEDURE],
     target: str,
     grantee: str,
     *,
@@ -403,7 +412,8 @@ def revoke(
         grant_option: Whether to revoke the grant option for these privileges.
         schema: Optional schema, if `target` is a string.
         arg_types: Sequence of argument types for revoking privileges on
-                   functions. E.g. ``('int4', 'int4')`` or ``()``.
+                   functions and procedures. E.g. ``('int4', 'int4')`` or ``()``.
+                   Leave out ``OUT`` arguments.
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.

@@ -218,6 +218,26 @@ def test_compile_grant_function_target(target, arg_types, schema, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, arg_types, schema, compiled",
+    [
+        ("t", (), None, "GRANT ALL ON PROCEDURE t() TO alice"),
+        ("user", (), "s", 'GRANT ALL ON PROCEDURE s."user"() TO alice'),
+        ("t", ("integer",), None, "GRANT ALL ON PROCEDURE t(IN integer) TO alice"),
+    ],
+)
+def test_compile_grant_procedure_target(target, arg_types, schema, compiled):
+    statement = grant(
+        ["ALL"],
+        PgObjectType.PROCEDURE,
+        target,
+        "alice",
+        schema=schema,
+        arg_types=arg_types,
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "type, target, compiled",
     [
         (PgObjectType.LANGUAGE, "t", "GRANT ALL ON LANGUAGE t TO alice"),
@@ -265,9 +285,10 @@ def test_compile_grant_privs_invalid(privs):
         str(grant(privs, PgObjectType.TABLE, "t", "alice"))
 
 
-def test_compile_grant_function_privs_invalid():
+@pytest.mark.parametrize("type", [PgObjectType.FUNCTION, PgObjectType.PROCEDURE])
+def test_compile_grant_function_privs_invalid(type):
     with pytest.raises(ValueError) as exc_info:
-        str(grant(["ALL"], PgObjectType.FUNCTION, "fun1", "alice"))
+        str(grant(["ALL"], type, "fun1", "alice"))
     assert "use an empty sequence" in exc_info.value.args[0]
 
 

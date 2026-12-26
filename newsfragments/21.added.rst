@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_procedure_acls` and :func:`~pg_grant.query.get_procedure_acl` to get procedure ACLs.

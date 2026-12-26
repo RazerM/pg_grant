@@ -7,6 +7,7 @@ from plumbum.cmd import pg_dump
 from pg_grant import FunctionInfo, PgObjectType, parse_acl_item
 from pg_grant.query import (
     get_all_function_acls,
+    get_all_procedure_acls,
     get_all_sequence_acls,
     get_all_table_acls,
     get_all_type_acls,
@@ -44,6 +45,8 @@ grant_type_acls = partial(_priv_acls, type_=PgObjectType.TYPE, revoke=False)
 revoke_type_acls = partial(_priv_acls, type_=PgObjectType.TYPE, revoke=True)
 grant_function_acls = partial(_priv_acls, type_=PgObjectType.FUNCTION, revoke=False)
 revoke_function_acls = partial(_priv_acls, type_=PgObjectType.FUNCTION, revoke=True)
+grant_procedure_acls = partial(_priv_acls, type_=PgObjectType.PROCEDURE, revoke=False)
+revoke_procedure_acls = partial(_priv_acls, type_=PgObjectType.PROCEDURE, revoke=True)
 
 
 @pytest.mark.parametrize(
@@ -53,6 +56,7 @@ revoke_function_acls = partial(_priv_acls, type_=PgObjectType.FUNCTION, revoke=T
         (get_all_sequence_acls, revoke_sequence_acls, grant_sequence_acls),
         (get_all_type_acls, revoke_type_acls, grant_type_acls),
         (get_all_function_acls, revoke_function_acls, grant_function_acls),
+        (get_all_procedure_acls, revoke_procedure_acls, grant_procedure_acls),
     ],
 )
 def test_revoke_grant_schema_relations(connection, postgres_url, get, revoke, grant):

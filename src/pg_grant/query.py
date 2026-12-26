@@ -35,6 +35,7 @@ __all__ = (
     "get_all_function_acls",
     "get_all_language_acls",
     "get_all_parameter_acls",
+    "get_all_procedure_acls",
     "get_all_schema_acls",
     "get_all_sequence_acls",
     "get_all_table_acls",
@@ -45,6 +46,7 @@ __all__ = (
     "get_function_acl",
     "get_language_acl",
     "get_parameter_acl",
+    "get_procedure_acl",
     "get_schema_acl",
     "get_sequence_acl",
     "get_table_acl",
@@ -75,6 +77,13 @@ class _PgRelKind(Enum):
     TOAST_TABLE = "t"
     FOREIGN_TABLE = "f"
     PARTITIONED_TABLE = "p"  # PostgresSQL 10+
+
+
+class _PgProcKind(Enum):
+    FUNCTION = "f"
+    PROCEDURE = "p"
+    AGGREGATE = "a"
+    WINDOW = "w"
 
 
 pg_class = table(
@@ -109,6 +118,7 @@ pg_proc = table(
     column("pronamespace"),
     column("proacl"),
     column("proowner"),
+    column("prokind"),
 )
 
 pg_type = table(
@@ -398,6 +408,24 @@ def _sequence_stmt(
     return stmt.where(pg_class.c.relkind == _PgRelKind.SEQUENCE.value)
 
 
+def _function_stmt(
+    schema: str | None = None,
+    function_name: str | None = None,
+    arg_types: ArgTypesInput | None = None,
+) -> Select[Any]:
+    stmt = _filter_pg_proc_stmt(schema, function_name, arg_types)
+    return stmt.where(pg_proc.c.prokind != _PgProcKind.PROCEDURE.value)
+
+
+def _procedure_stmt(
+    schema: str | None = None,
+    procedure_name: str | None = None,
+    arg_types: ArgTypesInput | None = None,
+) -> Select[Any]:
+    stmt = _filter_pg_proc_stmt(schema, procedure_name, arg_types)
+    return stmt.where(pg_proc.c.prokind == _PgProcKind.PROCEDURE.value)
+
+
 def get_all_table_acls(
     conn: Connectable, schema: str | None = None
 ) -> list[SchemaRelationInfo]:
@@ -513,12 +541,13 @@ def _function_info(row: Mapping[str, Any]) -> FunctionInfo:
 def get_all_function_acls(
     conn: Connectable, schema: str | None = None
 ) -> list[FunctionInfo]:
-    """Unless `schema` is given, returns all functions from all schemas.
+    """Unless `schema` is given, returns all functions from all schemas. This
+    includes aggregate and window functions, but not procedures.
 
     Returns:
         List of :class:`~.types.FunctionInfo` objects.
     """
-    stmt = _filter_pg_proc_stmt(schema=schema)
+    stmt = _function_stmt(schema)
     return [
         _function_info(t.cast("Mapping[str, Any]", row))
         for row in conn.execute(stmt).mappings()
@@ -545,10 +574,52 @@ def get_function_acl(
     if not isinstance(arg_types, Sequence) or isinstance(arg_types, str):
         raise TypeError("arg_types should be a sequence of strings, e.g. ['text']")
 
-    stmt = _filter_pg_proc_stmt(schema, function_name, arg_types)
+    stmt = _function_stmt(schema, function_name, arg_types)
     row = conn.execute(stmt).mappings().one_or_none()
     if row is None:
         raise NoSuchObjectError(function_name)
+    return _function_info(t.cast("Mapping[str, Any]", row))
+
+
+def get_all_procedure_acls(
+    conn: Connectable, schema: str | None = None
+) -> list[FunctionInfo]:
+    """Unless `schema` is given, returns all procedures from all schemas.
+
+    Returns:
+        List of :class:`~.types.FunctionInfo` objects.
+    """
+    stmt = _procedure_stmt(schema)
+    return [
+        _function_info(t.cast("Mapping[str, Any]", row))
+        for row in conn.execute(stmt).mappings()
+    ]
+
+
+def get_procedure_acl(
+    conn: Connectable,
+    procedure_name: str,
+    arg_types: ArgTypesInput,
+    schema: str | None = None,
+) -> FunctionInfo:
+    """If `schema` is not given, the procedure must be visible in the search path.
+
+    Write `arg_types` as they would be in SQL, including any quotes, e.g.
+    ``('double precision', 'schema1."Type1"')``. Leave out ``OUT`` arguments.
+
+    Returns:
+         :class:`~.types.FunctionInfo`
+    """
+    if (procedure_name is None) != (arg_types is None):
+        raise TypeError("procedure_name and arg_types must both be specified")
+
+    if not isinstance(arg_types, Sequence) or isinstance(arg_types, str):
+        raise TypeError("arg_types should be a sequence of strings, e.g. ['text']")
+
+    stmt = _procedure_stmt(schema, procedure_name, arg_types)
+    row = conn.execute(stmt).mappings().one_or_none()
+    if row is None:
+        raise NoSuchObjectError(procedure_name)
     return _function_info(t.cast("Mapping[str, Any]", row))
 
 
