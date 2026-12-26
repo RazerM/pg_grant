@@ -94,6 +94,7 @@ pg_class = table(
     column("relnamespace"),
     column("relkind"),
     column("relowner"),
+    schema="pg_catalog",
 )
 
 pg_namespace = table(
@@ -102,12 +103,14 @@ pg_namespace = table(
     column("nspname"),
     column("nspowner"),
     column("nspacl"),
+    schema="pg_catalog",
 )
 
 pg_roles = table(
     "pg_roles",
     column("oid"),
     column("rolname"),
+    schema="pg_catalog",
 )
 
 pg_proc = table(
@@ -119,6 +122,7 @@ pg_proc = table(
     column("proacl"),
     column("proowner"),
     column("prokind"),
+    schema="pg_catalog",
 )
 
 pg_type = table(
@@ -128,6 +132,7 @@ pg_type = table(
     column("typnamespace"),
     column("typowner"),
     column("typacl"),
+    schema="pg_catalog",
 )
 
 pg_parameter_acl = table(
@@ -135,6 +140,7 @@ pg_parameter_acl = table(
     column("oid"),
     column("parname"),
     column("paracl"),
+    schema="pg_catalog",
 )
 
 pg_language = table(
@@ -143,6 +149,7 @@ pg_language = table(
     column("lanname"),
     column("lanowner"),
     column("lanacl"),
+    schema="pg_catalog",
 )
 
 pg_database = table(
@@ -151,6 +158,7 @@ pg_database = table(
     column("datname"),
     column("datdba"),
     column("datacl"),
+    schema="pg_catalog",
 )
 
 pg_tablespace = table(
@@ -159,6 +167,7 @@ pg_tablespace = table(
     column("spcname"),
     column("spcowner"),
     column("spcacl"),
+    schema="pg_catalog",
 )
 
 pg_attribute = table(
@@ -168,6 +177,7 @@ pg_attribute = table(
     column("attnum"),
     column("attisdropped"),
     column("attacl"),
+    schema="pg_catalog",
 )
 
 _pg_class_stmt = (

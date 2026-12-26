@@ -1,0 +1,1 @@
+Query functions now always read PostgreSQL's system catalogs, even if a temporary table has the same name as a catalog.
