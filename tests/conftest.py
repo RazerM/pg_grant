@@ -24,7 +24,7 @@ def postgres_url():
 
     dbname = "db1"
     superusers = ["alice"]
-    users = ["bob", "charlie"]
+    users = ["bob", "charlie", "PUBLIC"]
     password = "hunter2"
 
     # We'll make a new database and roles in the cluster, so let's check that

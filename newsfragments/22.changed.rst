@@ -1,0 +1,2 @@
+Privileges that all roles have now have ``"public"`` as their ``grantee`` instead of ``"PUBLIC"``, which PostgreSQL allows as the name of a role.
+Pass ``"public"`` to :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke` for all roles too.

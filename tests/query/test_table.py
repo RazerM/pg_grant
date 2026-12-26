@@ -11,8 +11,9 @@ expected_acls = {
         "table2": {"alice=arwdDxt/alice", "bob=ar*wdDxt/alice"},
         # view1 has default privileges, so None is returned.
         "view1": None,
-        # alice is owner, bob was granted INSERT
-        "view2": {"alice=arwdDxt/alice", "bob=a/alice"},
+        # alice is owner, bob was granted INSERT. SELECT was granted to a role that
+        # is named PUBLIC, not to all roles.
+        "view2": {"alice=arwdDxt/alice", "bob=a/alice", "PUBLIC=r/alice"},
         # mview1 has default privileges, so None is returned.
         "mview1": None,
     },

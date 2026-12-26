@@ -40,11 +40,12 @@ parse_data = [
     ),
     (
         "=arwdDx*t/alice",
-        "PUBLIC",
+        "public",
         "alice",
         ["SELECT", "UPDATE", "INSERT", "DELETE", "TRUNCATE", "TRIGGER"],
         ["REFERENCES"],
     ),
+    ("PUBLIC=a/alice", "PUBLIC", "alice", ["INSERT"], []),
     ('"odd=name"=a/alice', "odd=name", "alice", ["INSERT"], []),
     ('"esc""ape"=a/alice', 'esc"ape', "alice", ["INSERT"], []),
     ("bob=a/alice", "bob", "alice", ["INSERT"], []),

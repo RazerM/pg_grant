@@ -73,7 +73,7 @@ def get_default_privileges(type: PgObjectType, owner: str) -> list[Privileges]:
 
     if public_privs:
         priv_list.append(
-            Privileges(grantee="PUBLIC", grantor=owner, privs=public_privs)
+            Privileges(grantee="public", grantor=owner, privs=public_privs)
         )
 
     return priv_list
@@ -158,7 +158,9 @@ def parse_acl_item(
     assert acl_item[eq_pos] == "="
 
     if grantee == "":
-        grantee = "PUBLIC"
+        # This can't be mistaken for a role because PostgreSQL reserves the name.
+        # Only the lower-case name is reserved; a role can be named "PUBLIC".
+        grantee = "public"
 
     slash_pos = acl_item.index("/", eq_pos)
     _, grantor = _get_acl_username(acl_item[slash_pos + 1 :])
