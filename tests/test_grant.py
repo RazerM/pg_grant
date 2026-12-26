@@ -88,6 +88,22 @@ def test_compile_grant_table_target(target, schema, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, schema, compiled",
+    [
+        ("t", None, "GRANT ALL ON TABLE t TO alice"),
+        ("t", "s", "GRANT ALL ON TABLE s.t TO alice"),
+        (full_table, None, "GRANT ALL ON TABLE users TO alice"),
+        (ModelB, None, "GRANT ALL ON TABLE s.users TO alice"),
+    ],
+)
+def test_compile_grant_foreign_table_target(target, schema, compiled):
+    statement = grant(
+        ["ALL"], PgObjectType.FOREIGN_TABLE, target, "alice", schema=schema
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "grant_option, compiled",
     [
         (True, "GRANT ALL ON TABLE t TO alice WITH GRANT OPTION"),

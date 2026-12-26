@@ -92,6 +92,22 @@ def test_compile_revoke_table_target(target, schema, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, schema, compiled",
+    [
+        ("t", None, "REVOKE ALL ON TABLE t FROM alice"),
+        ("t", "s", "REVOKE ALL ON TABLE s.t FROM alice"),
+        (full_table, None, "REVOKE ALL ON TABLE users FROM alice"),
+        (ModelB, None, "REVOKE ALL ON TABLE s.users FROM alice"),
+    ],
+)
+def test_compile_revoke_foreign_table_target(target, schema, compiled):
+    statement = revoke(
+        ["ALL"], PgObjectType.FOREIGN_TABLE, target, "alice", schema=schema
+    )
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "grant_option, compiled",
     [
         (True, "REVOKE GRANT OPTION FOR ALL ON TABLE t FROM alice"),

@@ -109,6 +109,10 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
     arg_types = element._arg_types
     priv_type = element._priv_type
 
+    if priv_type is PgObjectType.FOREIGN_TABLE:
+        # GRANT and REVOKE treat foreign tables as tables.
+        priv_type = PgObjectType.TABLE
+
     preparer = compiler.preparer
 
     privs = []
@@ -240,7 +244,7 @@ def grant(
 @overload
 def grant(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.TABLE],
+    type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
     target: TableTarget,
     grantee: str,
     *,
@@ -363,7 +367,7 @@ def revoke(
 @overload
 def revoke(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.TABLE],
+    type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
     target: TableTarget,
     grantee: str,
     *,

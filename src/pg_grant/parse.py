@@ -214,7 +214,11 @@ def parse_acl_item(
         # Don't think anything can have all of them, but set all to False
         # since we don't know type.
         all_with_grant_option = all_without_grant_option = False
-    elif type in {PgObjectType.TABLE, PgObjectType.SEQUENCE}:
+    elif type in {
+        PgObjectType.TABLE,
+        PgObjectType.SEQUENCE,
+        PgObjectType.FOREIGN_TABLE,
+    }:
         convert_priv("r", "SELECT")
         convert_priv("w", "UPDATE")
 
@@ -254,8 +258,6 @@ def parse_acl_item(
         convert_priv("U", "USAGE")
     elif type is PgObjectType.FOREIGN_SERVER:
         convert_priv("U", "USAGE")
-    elif type is PgObjectType.FOREIGN_TABLE:
-        convert_priv("r", "SELECT")
     elif type is PgObjectType.LARGE_OBJECT:
         convert_priv("r", "SELECT")
         convert_priv("w", "UPDATE")

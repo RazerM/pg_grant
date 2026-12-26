@@ -1,0 +1,2 @@
+:func:`~pg_grant.parse.parse_acl` and :func:`~pg_grant.parse.parse_acl_item` now return the same privileges for ``PgObjectType.FOREIGN_TABLE`` as for tables.
+Previously, they returned ``ALL`` for a role that only had ``SELECT`` and left out all other privileges.

@@ -16,6 +16,8 @@ expected_acls = {
         "view2": {"alice=arwdDxt/alice", "bob=a/alice", "PUBLIC=r/alice"},
         # mview1 has default privileges, so None is returned.
         "mview1": None,
+        # alice is owner, bob was granted INSERT, and SELECT with grant option
+        "foreign1": {"alice=arwdDxt/alice", "bob=ar*/alice"},
     },
 }
 

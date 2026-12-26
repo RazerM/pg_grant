@@ -22,6 +22,9 @@ expected_acls = {
         "mview1": {
             "id": None,
         },
+        "foreign1": {
+            "id": {"charlie=w/alice"},
+        },
     },
 }
 

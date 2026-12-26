@@ -83,7 +83,7 @@ class Privileges:
         @overload
         def as_grant_statements(
             self,
-            type: Literal[PgObjectType.TABLE],
+            type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
             target: TableTarget,
             *,
             grant_option: bool = ...,
@@ -195,7 +195,7 @@ class Privileges:
         @overload
         def as_revoke_statements(
             self,
-            type: Literal[PgObjectType.TABLE],
+            type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
             target: TableTarget,
             *,
             grant_option: bool = ...,
