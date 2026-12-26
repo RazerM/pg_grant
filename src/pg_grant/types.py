@@ -413,3 +413,18 @@ class ParameterInfo:
 
     #: Access control list.
     acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))
+
+
+@define(kw_only=True)
+class LargeObjectInfo:
+    """Holds object information and privileges as queried using the
+    :mod:`.query` submodule."""
+
+    #: Large object identifier.
+    oid: int
+
+    #: Owner of the large object.
+    owner: str
+
+    #: Access control list.
+    acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))
