@@ -2,7 +2,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import MetaData, Sequence, Table, table
+from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.sql import quoted_name
@@ -38,6 +38,11 @@ class ModelB(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
 
 
+class ModelC(ModelA):
+    __tablename__ = "child"
+    id: Mapped[int] = mapped_column(ForeignKey(ModelA.id), primary_key=True)
+
+
 @pytest.mark.parametrize(
     "privs, grantee, compiled",
     [
@@ -47,6 +52,11 @@ class ModelB(Base):
         (["ALL"], "grant", 'REVOKE ALL ON TABLE mytable FROM "grant"'),
         (["SELECT"], "alice", "REVOKE SELECT ON TABLE mytable FROM alice"),
         (["MAINTAIN"], "alice", "REVOKE MAINTAIN ON TABLE mytable FROM alice"),
+        (
+            ["ALL PRIVILEGES"],
+            "alice",
+            "REVOKE ALL PRIVILEGES ON TABLE mytable FROM alice",
+        ),
         (
             ["SELECT", "INSERT"],
             "alice",
@@ -73,6 +83,7 @@ def test_compile_revoke_table_privs(privs, grantee, compiled):
         (full_table_schema, None, "REVOKE ALL ON TABLE s.users FROM alice"),
         (ModelA, None, 'REVOKE ALL ON TABLE "user" FROM alice'),
         (ModelB, None, "REVOKE ALL ON TABLE s.users FROM alice"),
+        (ModelC, None, "REVOKE ALL ON TABLE child FROM alice"),
     ],
 )
 def test_compile_revoke_table_target(target, schema, compiled):
@@ -226,6 +237,9 @@ def test_compile_revoke_invalid(type, target, schema, arg_types):
     [
         ["BLAH", "SELECT"],
         ["BLAH"],
+        ["SELECTED"],
+        ["SELECT, INSERT"],
+        ["SELECT (id"],
     ],
 )
 def test_compile_revoke_privs_invalid(privs):

@@ -2,7 +2,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import MetaData, Sequence, Table, table
+from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.sql import quoted_name
@@ -38,6 +38,11 @@ class ModelB(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
 
 
+class ModelC(ModelA):
+    __tablename__ = "child"
+    id: Mapped[int] = mapped_column(ForeignKey(ModelA.id), primary_key=True)
+
+
 @pytest.mark.parametrize(
     "privs, grantee, compiled",
     [
@@ -47,6 +52,7 @@ class ModelB(Base):
         (["ALL"], "grant", 'GRANT ALL ON TABLE mytable TO "grant"'),
         (["SELECT"], "alice", "GRANT SELECT ON TABLE mytable TO alice"),
         (["MAINTAIN"], "alice", "GRANT MAINTAIN ON TABLE mytable TO alice"),
+        (["ALL PRIVILEGES"], "alice", "GRANT ALL PRIVILEGES ON TABLE mytable TO alice"),
         (
             ["SELECT", "INSERT"],
             "alice",
@@ -73,6 +79,7 @@ def test_compile_grant_table_privs(privs, grantee, compiled):
         (full_table_schema, None, "GRANT ALL ON TABLE s.users TO alice"),
         (ModelA, None, 'GRANT ALL ON TABLE "user" TO alice'),
         (ModelB, None, "GRANT ALL ON TABLE s.users TO alice"),
+        (ModelC, None, "GRANT ALL ON TABLE child TO alice"),
     ],
 )
 def test_compile_grant_table_target(target, schema, compiled):
@@ -129,14 +136,28 @@ def test_compile_grant_table_column_quote(target, schema, compiled):
 
 
 @pytest.mark.parametrize(
-    "target, schema, compiled",
+    "priv, compiled",
     [
-        ("t", None, 'GRANT ALL ("user") ON TABLE t TO alice'),
+        ("SELECT(id)", "GRANT SELECT (id) ON TABLE t TO alice"),
+        ("SELECT (a\nb)", 'GRANT SELECT ("a\nb") ON TABLE t TO alice'),
+        ("SELECT (a)b)", 'GRANT SELECT ("a)b") ON TABLE t TO alice'),
     ],
 )
-def test_compile_grant_table_column_quoted_already(target, schema, compiled):
+def test_compile_grant_table_column_format(priv, compiled):
+    statement = grant([priv], PgObjectType.TABLE, "t", "alice")
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
+    "priv, target, schema, compiled",
+    [
+        ('ALL ("user")', "t", None, 'GRANT ALL ("user") ON TABLE t TO alice'),
+        ('ALL ("a%")', "t", None, 'GRANT ALL ("a%%") ON TABLE t TO alice'),
+    ],
+)
+def test_compile_grant_table_column_quoted_already(priv, target, schema, compiled):
     statement = grant(
-        ['ALL ("user")'],
+        [priv],
         PgObjectType.TABLE,
         target,
         "alice",
@@ -278,6 +299,9 @@ def test_compile_grant_invalid(type, target, schema, arg_types):
     [
         ["BLAH", "SELECT"],
         ["BLAH"],
+        ["SELECTED"],
+        ["SELECT, INSERT"],
+        ["SELECT (id"],
     ],
 )
 def test_compile_grant_privs_invalid(privs):

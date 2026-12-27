@@ -1,0 +1,1 @@
+Type checkers now accept a tuple of more than one privilege for :func:`~pg_grant.sql.grant` and :func:`~pg_grant.sql.revoke`.

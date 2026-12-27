@@ -1,0 +1,2 @@
+Privileges that are only partly valid, such as ``SELECT (id``, now raise a :exc:`ValueError`.
+Previously, the invalid part was ignored, so ``SELECT (id`` granted or revoked ``SELECT`` for the whole table.

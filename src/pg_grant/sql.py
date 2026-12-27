@@ -3,6 +3,7 @@ from typing import Any, ClassVar, Literal, TypeAlias, cast, overload
 
 from sqlalchemy import FromClause, Sequence, inspect
 from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.orm import Mapper
 from sqlalchemy.sql.compiler import SQLCompiler
 from sqlalchemy.sql.expression import ClauseElement, Executable
 
@@ -16,7 +17,9 @@ __all__ = (
 
 _re_valid_priv = re.compile(
     r"(SELECT|UPDATE|INSERT|DELETE|TRUNCATE|REFERENCES|TRIGGER|MAINTAIN"
-    r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL)(?:\s+\((.*)\))?"
+    r"|EXECUTE|USAGE|CREATE|CONNECT|TEMPORARY|SET|ALTER SYSTEM|ALL(?: PRIVILEGES)?)"
+    r"(?:\s*\((.*)\))?",
+    re.DOTALL,
 )
 
 _types_with_arguments = frozenset({PgObjectType.FUNCTION, PgObjectType.PROCEDURE})
@@ -34,6 +37,11 @@ def _as_table(element: Any) -> FromClause:
     """Allow a Table or ORM model to be used as a table name."""
     insp = inspect(element, raiseerr=False)
 
+    if isinstance(insp, Mapper):
+        # The selectable of a model that uses joined-table inheritance is a join
+        # that includes the tables of its parents.
+        return insp.local_table
+
     try:
         return cast("FromClause", insp.selectable)
     except AttributeError:
@@ -42,7 +50,7 @@ def _as_table(element: Any) -> FromClause:
 
 # This could accept Sequence[str] but I think there's more utility to
 # `privileges="SELECT" being a type error than allowing it.
-PrivilegesInput: TypeAlias = list[str] | tuple[str] | Literal["ALL"]
+PrivilegesInput: TypeAlias = list[str] | tuple[str, ...] | Literal["ALL"]
 
 
 class _GrantRevoke(Executable, ClauseElement):
@@ -106,7 +114,7 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
     privs = []
 
     for priv in element._privileges:
-        match = _re_valid_priv.match(priv)
+        match = _re_valid_priv.fullmatch(priv)
         if match is None:
             raise ValueError(f"Privilege not valid: {priv}")
 
@@ -115,6 +123,10 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
         if subname is not None:
             if element._quote_subname:
                 subname = preparer.quote(subname)
+            else:
+                # The name is raw SQL, where SQLAlchemy doesn't escape percent
+                # signs for the driver.
+                subname = compiler.post_process_text(subname)  # type: ignore[no-untyped-call]
 
             privs.append(f"{match.group(1)} ({subname})")
         else:
@@ -295,6 +307,9 @@ def grant(
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.
+                   Use one for a type that isn't a single identifier, e.g.
+                   ``quoted_name('integer[]', quote=False)`` or
+                   ``quoted_name('double precision', quote=False)``.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid
@@ -414,6 +429,9 @@ def revoke(
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.
+                   Use one for a type that isn't a single identifier, e.g.
+                   ``quoted_name('integer[]', quote=False)`` or
+                   ``quoted_name('double precision', quote=False)``.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid

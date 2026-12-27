@@ -1,0 +1,1 @@
+Column privileges no longer apply to the whole table if there is no space before the column, as in ``SELECT(id)``, or if the column name contains a newline.

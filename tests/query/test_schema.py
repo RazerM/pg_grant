@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy import text
 
 from pg_grant import NoSuchObjectError
 from pg_grant.query import get_all_schema_acls, get_schema_acl
@@ -54,3 +55,15 @@ def test_get_all_schema_acls(connection, expected_acls):
 def test_no_such_object(connection):
     with pytest.raises(NoSuchObjectError):
         get_schema_acl(connection, "schema2")
+
+
+def test_get_schema_acl_temporary_table(connection):
+    """A temporary table that has the same name as a system catalog comes first in
+    the search path.
+    """
+    schema = get_schema_acl(connection, "public")
+    connection.execute(
+        text("CREATE TEMPORARY TABLE pg_namespace AS TABLE pg_namespace WITH NO DATA")
+    )
+    assert get_schema_acl(connection, "public") == schema
+    connection.rollback()
