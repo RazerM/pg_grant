@@ -307,6 +307,9 @@ def grant(
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.
+                   Use one for a type that isn't a single identifier, e.g.
+                   ``quoted_name('integer[]', quote=False)`` or
+                   ``quoted_name('double precision', quote=False)``.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid
@@ -426,6 +429,9 @@ def revoke(
                    Names are quoted if necessary, except for
                    :class:`~sqlalchemy.sql.expression.quoted_name` objects with
                    ``quote=False``, which the :mod:`.query` submodule returns.
+                   Use one for a type that isn't a single identifier, e.g.
+                   ``quoted_name('integer[]', quote=False)`` or
+                   ``quoted_name('double precision', quote=False)``.
         quote_subname: Quote subname identifier in privileges, e.g.
                        ``'SELECT (user)'`` -> ``'SELECT ("user")``. This should
                        only be ``False`` if the subname is already a valid
