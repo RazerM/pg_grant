@@ -69,7 +69,6 @@ class Privileges:
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
-                PgObjectType.LARGE_OBJECT,
                 PgObjectType.PARAMETER,
             ],
             target: str,
@@ -83,7 +82,7 @@ class Privileges:
         @overload
         def as_grant_statements(
             self,
-            type: Literal[PgObjectType.TABLE],
+            type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
             target: TableTarget,
             *,
             grant_option: bool = ...,
@@ -97,6 +96,18 @@ class Privileges:
             self,
             type: Literal[PgObjectType.SEQUENCE],
             target: SequenceType,
+            *,
+            grant_option: bool = ...,
+            schema: None = ...,
+            arg_types: None = ...,
+            quote_subname: bool = ...,
+        ) -> list[ExecutableType]: ...
+
+        @overload
+        def as_grant_statements(
+            self,
+            type: Literal[PgObjectType.LARGE_OBJECT],
+            target: int,
             *,
             grant_option: bool = ...,
             schema: None = ...,
@@ -181,7 +192,6 @@ class Privileges:
                 PgObjectType.FOREIGN_DATA_WRAPPER,
                 PgObjectType.FOREIGN_SERVER,
                 PgObjectType.FOREIGN_TABLE,
-                PgObjectType.LARGE_OBJECT,
                 PgObjectType.PARAMETER,
             ],
             target: str,
@@ -195,7 +205,7 @@ class Privileges:
         @overload
         def as_revoke_statements(
             self,
-            type: Literal[PgObjectType.TABLE],
+            type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
             target: TableTarget,
             *,
             grant_option: bool = ...,
@@ -209,6 +219,18 @@ class Privileges:
             self,
             type: Literal[PgObjectType.SEQUENCE],
             target: SequenceType,
+            *,
+            grant_option: bool = ...,
+            schema: None = ...,
+            arg_types: None = ...,
+            quote_subname: bool = ...,
+        ) -> list[ExecutableType]: ...
+
+        @overload
+        def as_revoke_statements(
+            self,
+            type: Literal[PgObjectType.LARGE_OBJECT],
+            target: int,
             *,
             grant_option: bool = ...,
             schema: None = ...,
@@ -388,6 +410,21 @@ class ParameterInfo:
 
     #: Name of the table, sequence, etc.
     name: str
+
+    #: Access control list.
+    acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))
+
+
+@define(kw_only=True)
+class LargeObjectInfo:
+    """Holds object information and privileges as queried using the
+    :mod:`.query` submodule."""
+
+    #: Large object identifier.
+    oid: int
+
+    #: Owner of the large object.
+    owner: str
 
     #: Access control list.
     acl: tuple[str, ...] | None = field(converter=converters.optional(tuple))

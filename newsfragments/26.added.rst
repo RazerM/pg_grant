@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_foreign_data_wrapper_acls` and :func:`~pg_grant.query.get_foreign_data_wrapper_acl` to get foreign data wrapper ACLs.

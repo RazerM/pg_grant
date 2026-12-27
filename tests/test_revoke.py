@@ -2,7 +2,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table
+from sqlalchemy import ForeignKey, MetaData, Sequence, Table, table, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.sql import quoted_name
@@ -88,6 +88,22 @@ def test_compile_revoke_table_privs(privs, grantee, compiled):
 )
 def test_compile_revoke_table_target(target, schema, compiled):
     statement = revoke(["ALL"], PgObjectType.TABLE, target, "alice", schema=schema)
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
+    "target, schema, compiled",
+    [
+        ("t", None, "REVOKE ALL ON TABLE t FROM alice"),
+        ("t", "s", "REVOKE ALL ON TABLE s.t FROM alice"),
+        (full_table, None, "REVOKE ALL ON TABLE users FROM alice"),
+        (ModelB, None, "REVOKE ALL ON TABLE s.users FROM alice"),
+    ],
+)
+def test_compile_revoke_foreign_table_target(target, schema, compiled):
+    statement = revoke(
+        ["ALL"], PgObjectType.FOREIGN_TABLE, target, "alice", schema=schema
+    )
     assert str(statement.compile(dialect=postgresql.dialect())) == compiled
 
 
@@ -215,6 +231,18 @@ def test_compile_revoke_other_target(type, target, compiled):
 
 
 @pytest.mark.parametrize(
+    "target, compiled",
+    [
+        (16395, "REVOKE ALL ON LARGE OBJECT 16395 FROM alice"),
+        (text("16395"), "REVOKE ALL ON LARGE OBJECT 16395 FROM alice"),
+    ],
+)
+def test_compile_revoke_large_object_target(target, compiled):
+    statement = revoke(["ALL"], PgObjectType.LARGE_OBJECT, target, "alice")
+    assert str(statement.compile(dialect=postgresql.dialect())) == compiled
+
+
+@pytest.mark.parametrize(
     "type, target, schema, arg_types",
     [
         (PgObjectType.TABLE, simple_table, "s", None),
@@ -222,6 +250,8 @@ def test_compile_revoke_other_target(type, target, compiled):
         ("blah", "t", "s", None),
         (PgObjectType.SEQUENCE, "t", "s", ()),
         (PgObjectType.SEQUENCE, "t", "s", ("integer",)),
+        (PgObjectType.LARGE_OBJECT, "16395", None, None),
+        (PgObjectType.LARGE_OBJECT, 16395, "s", None),
     ],
 )
 def test_compile_revoke_invalid(type, target, schema, arg_types):

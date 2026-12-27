@@ -24,6 +24,7 @@ from .exc import NoSuchObjectError
 from .types import (
     ColumnInfo,
     FunctionInfo,
+    LargeObjectInfo,
     ParameterInfo,
     RelationInfo,
     SchemaRelationInfo,
@@ -32,8 +33,11 @@ from .types import (
 __all__ = (
     "get_all_column_acls",
     "get_all_database_acls",
+    "get_all_foreign_data_wrapper_acls",
+    "get_all_foreign_server_acls",
     "get_all_function_acls",
     "get_all_language_acls",
+    "get_all_large_object_acls",
     "get_all_parameter_acls",
     "get_all_procedure_acls",
     "get_all_schema_acls",
@@ -43,8 +47,11 @@ __all__ = (
     "get_all_type_acls",
     "get_column_acls",
     "get_database_acl",
+    "get_foreign_data_wrapper_acl",
+    "get_foreign_server_acl",
     "get_function_acl",
     "get_language_acl",
+    "get_large_object_acl",
     "get_parameter_acl",
     "get_procedure_acl",
     "get_schema_acl",
@@ -170,6 +177,32 @@ pg_tablespace = table(
     schema="pg_catalog",
 )
 
+pg_foreign_data_wrapper = table(
+    "pg_foreign_data_wrapper",
+    column("oid"),
+    column("fdwname"),
+    column("fdwowner"),
+    column("fdwacl"),
+    schema="pg_catalog",
+)
+
+pg_foreign_server = table(
+    "pg_foreign_server",
+    column("oid"),
+    column("srvname"),
+    column("srvowner"),
+    column("srvacl"),
+    schema="pg_catalog",
+)
+
+pg_largeobject_metadata = table(
+    "pg_largeobject_metadata",
+    column("oid"),
+    column("lomowner"),
+    column("lomacl"),
+    schema="pg_catalog",
+)
+
 pg_attribute = table(
     "pg_attribute",
     column("attrelid"),
@@ -290,6 +323,38 @@ _pg_tablespace_stmt = (
     )
     .select_from(pg_tablespace)
     .outerjoin(pg_roles, pg_tablespace.c.spcowner == pg_roles.c.oid)
+)
+
+_pg_foreign_data_wrapper_stmt = (
+    select(
+        pg_foreign_data_wrapper.c.oid,
+        pg_foreign_data_wrapper.c.fdwname.label("name"),
+        pg_roles.c.rolname.label("owner"),
+        cast(pg_foreign_data_wrapper.c.fdwacl, ARRAY(Text)).label("acl"),
+    )
+    .select_from(pg_foreign_data_wrapper)
+    .outerjoin(pg_roles, pg_foreign_data_wrapper.c.fdwowner == pg_roles.c.oid)
+)
+
+_pg_foreign_server_stmt = (
+    select(
+        pg_foreign_server.c.oid,
+        pg_foreign_server.c.srvname.label("name"),
+        pg_roles.c.rolname.label("owner"),
+        cast(pg_foreign_server.c.srvacl, ARRAY(Text)).label("acl"),
+    )
+    .select_from(pg_foreign_server)
+    .outerjoin(pg_roles, pg_foreign_server.c.srvowner == pg_roles.c.oid)
+)
+
+_pg_large_object_stmt = (
+    select(
+        pg_largeobject_metadata.c.oid,
+        pg_roles.c.rolname.label("owner"),
+        cast(pg_largeobject_metadata.c.lomacl, ARRAY(Text)).label("acl"),
+    )
+    .select_from(pg_largeobject_metadata)
+    .outerjoin(pg_roles, pg_largeobject_metadata.c.lomowner == pg_roles.c.oid)
 )
 
 _pg_type_stmt = (
@@ -723,6 +788,79 @@ def get_tablespace_acl(conn: Connectable, tablespace: str) -> RelationInfo:
     if row is None:
         raise NoSuchObjectError(tablespace)
     return RelationInfo(**t.cast("Mapping[str, Any]", row))
+
+
+def get_all_foreign_data_wrapper_acls(conn: Connectable) -> list[RelationInfo]:
+    """
+    Returns:
+        List of :class:`~.types.RelationInfo` objects.
+    """
+    return [
+        RelationInfo(**t.cast("Mapping[str, Any]", row))
+        for row in conn.execute(_pg_foreign_data_wrapper_stmt).mappings()
+    ]
+
+
+def get_foreign_data_wrapper_acl(
+    conn: Connectable, foreign_data_wrapper: str
+) -> RelationInfo:
+    """
+    Returns:
+         :class:`~.types.RelationInfo`
+    """
+    stmt = _pg_foreign_data_wrapper_stmt.where(
+        pg_foreign_data_wrapper.c.fdwname == foreign_data_wrapper
+    )
+    row = conn.execute(stmt).mappings().one_or_none()
+    if row is None:
+        raise NoSuchObjectError(foreign_data_wrapper)
+    return RelationInfo(**t.cast("Mapping[str, Any]", row))
+
+
+def get_all_foreign_server_acls(conn: Connectable) -> list[RelationInfo]:
+    """
+    Returns:
+        List of :class:`~.types.RelationInfo` objects.
+    """
+    return [
+        RelationInfo(**t.cast("Mapping[str, Any]", row))
+        for row in conn.execute(_pg_foreign_server_stmt).mappings()
+    ]
+
+
+def get_foreign_server_acl(conn: Connectable, foreign_server: str) -> RelationInfo:
+    """
+    Returns:
+         :class:`~.types.RelationInfo`
+    """
+    stmt = _pg_foreign_server_stmt.where(pg_foreign_server.c.srvname == foreign_server)
+    row = conn.execute(stmt).mappings().one_or_none()
+    if row is None:
+        raise NoSuchObjectError(foreign_server)
+    return RelationInfo(**t.cast("Mapping[str, Any]", row))
+
+
+def get_all_large_object_acls(conn: Connectable) -> list[LargeObjectInfo]:
+    """
+    Returns:
+        List of :class:`~.types.LargeObjectInfo` objects.
+    """
+    return [
+        LargeObjectInfo(**t.cast("Mapping[str, Any]", row))
+        for row in conn.execute(_pg_large_object_stmt).mappings()
+    ]
+
+
+def get_large_object_acl(conn: Connectable, oid: int) -> LargeObjectInfo:
+    """
+    Returns:
+         :class:`~.types.LargeObjectInfo`
+    """
+    stmt = _pg_large_object_stmt.where(pg_largeobject_metadata.c.oid == oid)
+    row = conn.execute(stmt).mappings().one_or_none()
+    if row is None:
+        raise NoSuchObjectError(oid)
+    return LargeObjectInfo(**t.cast("Mapping[str, Any]", row))
 
 
 def get_all_type_acls(

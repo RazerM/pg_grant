@@ -109,6 +109,10 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
     arg_types = element._arg_types
     priv_type = element._priv_type
 
+    if priv_type is PgObjectType.FOREIGN_TABLE:
+        # GRANT and REVOKE treat foreign tables as tables.
+        priv_type = PgObjectType.TABLE
+
     preparer = compiler.preparer
 
     privs = []
@@ -182,6 +186,13 @@ def _pg_grant(element: _Grant, compiler: SQLCompiler, **kw: Any) -> str:
                 [mode + _format_arg_type(compiler, t) for t in arg_types]
             )
             target = f"{str_target}({str_arg_types})"
+    elif priv_type is PgObjectType.LARGE_OBJECT:
+        if str_target is not None:
+            raise ValueError("target must be an integer if type is LARGE_OBJECT.")
+        elif isinstance(target, int):
+            target = str(target)
+        else:
+            target = compiler.process(target)  # type: ignore[arg-type]
     elif isinstance(priv_type, PgObjectType):
         if str_target is None:
             target = compiler.process(target)  # type: ignore[arg-type]
@@ -221,7 +232,6 @@ def grant(
         PgObjectType.FOREIGN_DATA_WRAPPER,
         PgObjectType.FOREIGN_SERVER,
         PgObjectType.FOREIGN_TABLE,
-        PgObjectType.LARGE_OBJECT,
         PgObjectType.PARAMETER,
     ],
     target: str,
@@ -240,7 +250,7 @@ def grant(
 @overload
 def grant(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.TABLE],
+    type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
     target: TableTarget,
     grantee: str,
     *,
@@ -256,6 +266,20 @@ def grant(
     privileges: PrivilegesInput,
     type: Literal[PgObjectType.SEQUENCE],
     target: Sequence,
+    grantee: str,
+    *,
+    grant_option: bool = ...,
+    schema: None = ...,
+    arg_types: None = ...,
+    quote_subname: bool = ...,
+) -> Executable: ...
+
+
+@overload
+def grant(
+    privileges: PrivilegesInput,
+    type: Literal[PgObjectType.LARGE_OBJECT],
+    target: int,
     grantee: str,
     *,
     grant_option: bool = ...,
@@ -297,6 +321,7 @@ def grant(
         type: PostgreSQL object type.
         target: Object name, or appropriate SQLAlchemy object (e.g.
                 :class:`~sqlalchemy.schema.Table` or a declarative class).
+                For large objects, the OID as an :class:`int`.
         grantee: Role to receive privileges, or ``'public'`` for all roles.
         grant_option: Whether the recipient may in turn grant these privileges
                       to others.
@@ -344,7 +369,6 @@ def revoke(
         PgObjectType.FOREIGN_DATA_WRAPPER,
         PgObjectType.FOREIGN_SERVER,
         PgObjectType.FOREIGN_TABLE,
-        PgObjectType.LARGE_OBJECT,
         PgObjectType.PARAMETER,
     ],
     target: str,
@@ -363,7 +387,7 @@ def revoke(
 @overload
 def revoke(
     privileges: PrivilegesInput,
-    type: Literal[PgObjectType.TABLE],
+    type: Literal[PgObjectType.TABLE, PgObjectType.FOREIGN_TABLE],
     target: TableTarget,
     grantee: str,
     *,
@@ -379,6 +403,20 @@ def revoke(
     privileges: PrivilegesInput,
     type: Literal[PgObjectType.SEQUENCE],
     target: Sequence,
+    grantee: str,
+    *,
+    grant_option: bool = ...,
+    schema: None = ...,
+    arg_types: None = ...,
+    quote_subname: bool = ...,
+) -> Executable: ...
+
+
+@overload
+def revoke(
+    privileges: PrivilegesInput,
+    type: Literal[PgObjectType.LARGE_OBJECT],
+    target: int,
     grantee: str,
     *,
     grant_option: bool = ...,
@@ -420,6 +458,7 @@ def revoke(
         type: PostgreSQL object type.
         target: Object name, or appropriate SQLAlchemy object (e.g.
                 :class:`~sqlalchemy.schema.Table` or a declarative class).
+                For large objects, the OID as an :class:`int`.
         grantee: Role to lose privileges, or ``'public'`` for all roles.
         grant_option: Whether to revoke the grant option for these privileges.
         schema: Optional schema, if `target` is a string.

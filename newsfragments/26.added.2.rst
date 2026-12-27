@@ -1,0 +1,1 @@
+:func:`~pg_grant.query.get_all_large_object_acls` and :func:`~pg_grant.query.get_large_object_acl` to get large object ACLs.
