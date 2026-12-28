@@ -78,8 +78,8 @@ parallel = true
 [tool.coverage.paths]
 source = ["src/pg_grant", ".nox/**/site-packages/pg_grant"]
 
-[tool.pytest.ini_options]
-addopts = "-r s"
+[tool.pytest]
+addopts = ["-r", "s"]
 
 [tool.ruff.format]
 docstring-code-format = true
