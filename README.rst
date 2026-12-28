@@ -1,7 +1,7 @@
 pg_grant
 -------------
 
-|PyPI Version| |Documentation| |Coverage| |Python Version| |PostgreSQL Version| |License|
+|PyPI| |Documentation| |Test coverage| |PostgreSQL versions| |MIT License|
 
 ``pg_grant`` is a Python module for parsing, querying, and updating PostgreSQL
 privileges.
@@ -57,15 +57,13 @@ Development
 
 pg_grant uses `semantic versioning <http://semver.org>`__
 
-.. |PyPI Version| image:: http://img.shields.io/pypi/v/pg_grant.svg?style=flat-square&label=PyPI
-    :target: https://pypi.python.org/pypi/pg_grant/
-.. |Python Version| image:: https://img.shields.io/badge/Python-3-brightgreen.svg?style=flat-square
-    :target: https://www.python.org/downloads/
-.. |PostgreSQL Version| image:: https://img.shields.io/badge/PostgreSQL-15--19-blue.svg?style=flat-square
+.. |PyPI| image:: https://img.shields.io/pypi/v/pg_grant.svg
+    :target: https://pypi.org/project/pg_grant/
+.. |Documentation| image:: https://img.shields.io/badge/docs-read%20now-blue.svg
+    :target: https://pg-grant.readthedocs.io/en/stable/
+.. |Test coverage| image:: https://codecov.io/gh/RazerM/pg_grant/graph/badge.svg
+    :target: https://codecov.io/gh/RazerM/pg_grant
+.. |PostgreSQL versions| image:: https://img.shields.io/badge/PostgreSQL-15--19-blue.svg
     :target: https://www.postgresql.org/
-.. |License| image:: https://img.shields.io/github/license/RazerM/pg_grant.svg?style=flat-square
-    :target: https://raw.githubusercontent.com/RazerM/pg_grant/master/LICENSE.txt
-.. |Coverage| image:: https://img.shields.io/codecov/c/github/RazerM/pg_grant/master.svg?style=flat-square
-    :target: https://codecov.io/github/RazerM/pg_grant?branch=master
-.. |Documentation| image:: https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat-square
-    :target: https://pg-grant.readthedocs.org/en/latest/
+.. |MIT License| image:: https://img.shields.io/pypi/l/pg_grant.svg
+    :target: https://raw.githubusercontent.com/RazerM/pg_grant/main/LICENSE
