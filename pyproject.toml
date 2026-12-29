@@ -79,6 +79,7 @@ parallel = true
 source = ["src/pg_grant", ".nox/**/site-packages/pg_grant"]
 
 [tool.pytest]
+strict = true
 addopts = ["-r", "s"]
 
 [tool.ruff.format]
