@@ -714,6 +714,9 @@ docs = [
 nox = [
     { name = "nox" },
 ]
+release = [
+    { name = "packaging" },
+]
 test = [
     { name = "plumbum" },
     { name = "pytest" },
@@ -752,6 +755,7 @@ docs = [
     { name = "sphinxcontrib-towncrier", marker = "python_full_version >= '3.13'", specifier = ">=0.5.0a0" },
 ]
 nox = [{ name = "nox", specifier = ">=2026.4.10" }]
+release = [{ name = "packaging", specifier = ">=26.4" }]
 test = [
     { name = "plumbum", specifier = ">=1.9.0" },
     { name = "pytest", specifier = ">=9.0.3" },

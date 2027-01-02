@@ -52,6 +52,9 @@ docs = [
 nox = [
     "nox>=2026.4.10",
 ]
+release = [
+    "packaging>=26.4",
+]
 test = [
     "plumbum>=1.9.0",
     "pytest>=9.0.3",
